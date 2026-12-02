@@ -6,95 +6,121 @@
   <title>Los Angeles Homeless Resources — Shelters &amp; Free Food Maps</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
+    :root {
+      --glass-50: #F0F3F3;
+      --glass-100: #E4EAE8;
+      --glass-200: #D7E0DE;
+      --glass-300: #CDD8D6;
+      --glass-400: #AAB3B2;
+      --glass-500: #8B9292;
+      --glass-600: #6D7373;
+      --glass-700: #535758;
+      --glass-800: #3E4142;
+      --glass-900: #303234;
+    }
     * { box-sizing: border-box; }
+    body {
+      background-color: var(--glass-50);
+      color: var(--glass-900);
+    }
     .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
-    .custom-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: var(--glass-400); border-radius: 999px; }
+    .glass-panel {
+      background: rgba(240, 243, 243, 0.92);
+      backdrop-filter: blur(12px);
+    }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-900 antialiased m-0 p-0 min-h-screen flex flex-col">
+<body class="antialiased m-0 p-0 min-h-screen flex flex-col">
 
   <!-- Top Header + Main 2-Tab Navigation -->
-  <header class="border-b border-slate-200 bg-white px-4 py-3 flex flex-wrap items-center justify-between gap-3 shadow-xs">
+  <header class="border-b px-4 py-3 flex flex-wrap items-center justify-between gap-3" style="background: var(--glass-300); border-color: var(--glass-400);">
     <div class="flex items-center gap-3 min-w-0">
-      <div id="brand-icon" class="w-9 h-9 rounded-lg flex items-center justify-center shrink-0 font-bold text-base bg-blue-600 text-white">
+      <div id="brand-icon" class="w-9 h-9 rounded-lg flex items-center justify-center shrink-0 font-bold text-base" style="background: var(--glass-900); color: var(--glass-50);">
         🏠
       </div>
       <div class="min-w-0">
-        <h1 class="text-base font-bold leading-tight truncate text-slate-900">LA Homeless Resource Maps</h1>
-        <p id="brand-subtitle" class="text-xs text-slate-500 truncate">Powered by Google Maps · Shelters, bridge housing &amp; free food across Greater LA</p>
+        <div class="flex items-center gap-2">
+          <span class="text-[11px] font-mono tracking-wider uppercase px-1.5 py-0.5 rounded" style="background: var(--glass-200); color: var(--glass-700);">LA COUNTY</span>
+          <h1 class="text-base font-bold leading-tight truncate" style="color: var(--glass-900);">Homeless Resource Maps</h1>
+        </div>
+        <p class="text-xs truncate" style="color: var(--glass-700);">Google Maps Directory · Shelters, bridge housing &amp; free food programs</p>
       </div>
     </div>
 
     <!-- Primary 2 Tabs: Shelters | Food -->
-    <nav role="tablist" aria-label="Resource Maps" class="flex items-center bg-slate-100 p-1 rounded-lg border border-slate-200">
+    <nav role="tablist" aria-label="Resource Maps" class="flex items-center p-1 rounded-lg border" style="background: var(--glass-200); border-color: var(--glass-400);">
       <button id="tab-shelters" role="tab" aria-selected="true"
-        class="px-4 py-1.5 rounded-md text-xs font-semibold transition flex items-center gap-1.5 bg-white text-blue-700 shadow-sm">
+        class="px-4 py-1.5 rounded-md text-xs font-semibold transition flex items-center gap-1.5">
         <span>🏠</span> <span>Shelters</span>
-        <span id="badge-shelters" class="px-1.5 py-0.5 rounded-full text-[11px] bg-blue-50 text-blue-700">22</span>
+        <span class="px-1.5 py-0.5 rounded-full text-[11px] font-mono" style="background: rgba(255,255,255,0.2);">22</span>
       </button>
       <button id="tab-food" role="tab" aria-selected="false"
-        class="px-4 py-1.5 rounded-md text-xs font-semibold transition flex items-center gap-1.5 text-slate-600 hover:text-slate-900">
+        class="px-4 py-1.5 rounded-md text-xs font-semibold transition flex items-center gap-1.5">
         <span>🍽️</span> <span>Food &amp; Meals</span>
-        <span id="badge-food" class="px-1.5 py-0.5 rounded-full text-[11px] bg-slate-200 text-slate-700">24</span>
+        <span class="px-1.5 py-0.5 rounded-full text-[11px] font-mono" style="background: rgba(48,50,52,0.1);">24</span>
       </button>
     </nav>
 
     <!-- Emergency Helplines -->
     <div class="flex items-center gap-2 text-xs">
-      <a href="tel:211" class="px-3 py-1.5 rounded-md font-medium border border-slate-200 bg-slate-50 text-slate-800 hover:bg-slate-100 flex items-center gap-1.5">
+      <a href="tel:211" class="px-3 py-1.5 rounded-md font-medium border transition hover:opacity-90 flex items-center gap-1.5" style="background: var(--glass-50); border-color: var(--glass-400); color: var(--glass-900);">
         <span>📞</span> <span>2-1-1 LA (24/7)</span>
       </a>
-      <a href="tel:2136833333" class="hidden lg:flex px-3 py-1.5 rounded-md font-medium border border-slate-200 bg-slate-50 text-slate-800 hover:bg-slate-100 items-center gap-1.5">
+      <a href="tel:2136833333" class="hidden lg:flex px-3 py-1.5 rounded-md font-medium border transition hover:opacity-90 items-center gap-1.5" style="background: var(--glass-50); border-color: var(--glass-400); color: var(--glass-900);">
         <span>🏛️</span> <span>LAHSA (213) 683-3333</span>
       </a>
     </div>
   </header>
 
   <!-- Search, Category Filters & Area Quick-Jump -->
-  <div class="border-b border-slate-200 bg-white px-4 py-2.5 space-y-2">
+  <div class="border-b px-4 py-2.5 space-y-2" style="background: var(--glass-100); border-color: var(--glass-300);">
     <div class="flex flex-wrap items-center gap-2">
       <div class="relative flex-1 min-w-[220px] max-w-md">
         <input id="search-input" type="search" placeholder="Search shelters by name, area, or need (e.g. women, youth, walk-in)..."
-          class="w-full text-xs px-3 py-2 rounded-md border border-slate-300 bg-white text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500" />
+          class="w-full text-xs px-3 py-2 rounded-md border focus:outline-none"
+          style="background: var(--glass-50); border-color: var(--glass-400); color: var(--glass-900);" />
       </div>
       <div id="sub-filters" class="flex items-center gap-1.5 overflow-x-auto whitespace-nowrap py-0.5 custom-scroll"></div>
     </div>
     <div class="flex items-center gap-1.5 overflow-x-auto whitespace-nowrap pb-0.5 custom-scroll">
-      <span class="text-xs text-slate-500 mr-1 shrink-0">Jump to area:</span>
+      <span class="text-xs font-mono uppercase tracking-wide mr-1 shrink-0" style="color: var(--glass-600);">Area:</span>
       <div id="region-pills" class="flex items-center gap-1.5"></div>
     </div>
   </div>
 
   <!-- Mobile View Switcher -->
-  <div class="md:hidden flex border-b border-slate-200 bg-white text-xs font-semibold">
-    <button id="mob-list-btn" class="flex-1 py-2.5 border-b-2 border-blue-600 text-blue-700">Locations List</button>
-    <button id="mob-map-btn" class="flex-1 py-2.5 border-b-2 border-transparent text-slate-500">Google Map</button>
+  <div class="md:hidden flex border-b text-xs font-semibold" style="background: var(--glass-100); border-color: var(--glass-300);">
+    <button id="mob-list-btn" class="flex-1 py-2.5 border-b-2" style="border-color: var(--glass-900); color: var(--glass-900);">Locations List</button>
+    <button id="mob-map-btn" class="flex-1 py-2.5 border-b-2 border-transparent" style="color: var(--glass-600);">Google Map</button>
   </div>
 
   <!-- Main Workspace -->
   <main class="flex-1 flex flex-col md:flex-row min-h-0 overflow-hidden" style="height: calc(100vh - 156px); min-height: 540px;">
 
     <!-- Left Sidebar List -->
-    <aside id="list-pane" class="flex md:w-[370px] lg:w-[400px] shrink-0 border-r border-slate-200 bg-slate-50 flex-col min-h-0">
-      <div class="px-3 py-2 border-b border-slate-200 bg-slate-100/70 flex items-center justify-between text-xs text-slate-600">
-        <span id="list-summary" class="font-medium">Showing 22 shelters</span>
-        <span class="text-[11px] text-slate-400">Click any card to pin on map</span>
+    <aside id="list-pane" class="flex md:w-[370px] lg:w-[400px] shrink-0 border-r flex-col min-h-0" style="background: var(--glass-100); border-color: var(--glass-300);">
+      <div class="px-3 py-2 border-b flex items-center justify-between text-xs" style="background: var(--glass-200); border-color: var(--glass-300); color: var(--glass-700);">
+        <span id="list-summary" class="font-semibold">Showing 22 shelters</span>
+        <span class="text-[11px] font-mono" style="color: var(--glass-600);">Select to pin</span>
       </div>
       <div id="list-container" class="flex-1 overflow-y-auto p-3 space-y-2 custom-scroll"></div>
     </aside>
 
     <!-- Right Google Maps Pane + Detail Card -->
-    <section id="map-pane" class="hidden md:flex flex-1 relative bg-slate-100 flex-col min-h-0 overflow-hidden">
+    <section id="map-pane" class="hidden md:flex flex-1 relative flex-col min-h-0 overflow-hidden" style="background: var(--glass-200);">
       <!-- Map Toolbar -->
-      <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 border-b border-slate-200 bg-white text-xs">
+      <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 border-b text-xs" style="background: var(--glass-50); border-color: var(--glass-300);">
         <div class="flex items-center gap-2 min-w-0">
-          <span class="font-semibold text-slate-800 truncate" id="map-status">Showing: Greater Los Angeles</span>
+          <span class="w-2 h-2 rounded-full shrink-0" style="background: var(--glass-800);"></span>
+          <span class="font-semibold truncate" style="color: var(--glass-900);" id="map-status">Showing: Greater Los Angeles</span>
         </div>
         <div class="flex items-center gap-1.5 shrink-0">
-          <button id="map-type-road" class="px-2.5 py-1 rounded border text-xs font-medium bg-blue-600 text-white border-transparent">Map</button>
-          <button id="map-type-sat" class="px-2.5 py-1 rounded border text-xs font-medium bg-white text-slate-700 border-slate-300 hover:bg-slate-50">Satellite</button>
+          <button id="map-type-road" class="px-2.5 py-1 rounded border text-xs font-medium">Map</button>
+          <button id="map-type-sat" class="px-2.5 py-1 rounded border text-xs font-medium">Satellite</button>
           <a id="open-gmaps-ext" href="https://www.google.com/maps/search/homeless+shelter+Los+Angeles+CA" target="_blank" rel="noopener"
-            class="px-2.5 py-1 rounded border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 font-medium">
+            class="px-2.5 py-1 rounded border text-xs font-medium transition hover:opacity-80"
+            style="background: var(--glass-100); border-color: var(--glass-400); color: var(--glass-900);">
             ↗ Open in Google Maps
           </a>
         </div>
@@ -113,7 +139,7 @@
         </iframe>
 
         <!-- Floating Detail Card -->
-        <div id="detail-card" class="hidden absolute bottom-3 left-3 right-3 md:left-auto md:right-3 md:w-[400px] z-20 bg-white border border-slate-200 rounded-xl shadow-xl p-4 max-h-[68%] overflow-y-auto custom-scroll"></div>
+        <div id="detail-card" class="hidden absolute bottom-3 left-3 right-3 md:left-auto md:right-3 md:w-[400px] z-20 glass-panel border rounded-xl shadow-xl p-4 max-h-[68%] overflow-y-auto custom-scroll" style="border-color: var(--glass-400);"></div>
       </div>
     </section>
   </main>
@@ -727,7 +753,7 @@
     ];
 
     let state = {
-      tab: 'shelters', // 'shelters' | 'food'
+      tab: 'shelters',
       region: 'all',
       subFilter: 'all',
       search: '',
@@ -754,17 +780,17 @@
       return state.tab === 'shelters' ? SHELTER_FILTERS : FOOD_FILTERS;
     }
 
-    function dotColor(group) {
+    function dotTone(group) {
       const map = {
-        'Adults': '#2563eb',
-        'Women & Families': '#db2777',
-        'Youth': '#059669',
-        'Access Center': '#d97706',
-        'Hot Meals': '#ea580c',
-        'Food Pantry': '#16a34a',
-        'Full Services': '#7c3aed'
+        'Adults': '#303234',
+        'Women & Families': '#535758',
+        'Youth': '#6D7373',
+        'Access Center': '#8B9292',
+        'Hot Meals': '#303234',
+        'Food Pantry': '#535758',
+        'Full Services': '#6D7373'
       };
-      return map[group] || '#2563eb';
+      return map[group] || '#3E4142';
     }
 
     function updateGoogleMap(query, zoom, label) {
@@ -790,27 +816,25 @@
       const isShelter = state.tab === 'shelters';
       tabShelters.setAttribute('aria-selected', isShelter);
       tabFood.setAttribute('aria-selected', !isShelter);
-      tabShelters.className = isShelter
-        ? 'px-4 py-1.5 rounded-md text-xs font-semibold transition flex items-center gap-1.5 bg-white text-blue-700 shadow-sm'
-        : 'px-4 py-1.5 rounded-md text-xs font-semibold transition flex items-center gap-1.5 text-slate-600 hover:text-slate-900';
-      tabFood.className = !isShelter
-        ? 'px-4 py-1.5 rounded-md text-xs font-semibold transition flex items-center gap-1.5 bg-white text-emerald-700 shadow-sm'
-        : 'px-4 py-1.5 rounded-md text-xs font-semibold transition flex items-center gap-1.5 text-slate-600 hover:text-slate-900';
+      tabShelters.style.background = isShelter ? 'var(--glass-900)' : 'transparent';
+      tabShelters.style.color = isShelter ? 'var(--glass-50)' : 'var(--glass-700)';
+      tabFood.style.background = !isShelter ? 'var(--glass-900)' : 'transparent';
+      tabFood.style.color = !isShelter ? 'var(--glass-50)' : 'var(--glass-700)';
       brandIcon.textContent = isShelter ? '🏠' : '🍽️';
-      brandIcon.className = `w-9 h-9 rounded-lg flex items-center justify-center shrink-0 font-bold text-base text-white ${isShelter ? 'bg-blue-600' : 'bg-emerald-600'}`;
       searchInput.placeholder = isShelter
         ? 'Search shelters by name, area, or need (e.g. women, youth, walk-in, pets)...'
         : 'Search food places by name, area, or service (e.g. breakfast, dinner, pantry)...';
     }
 
     function renderFilters() {
-      const accent = state.tab === 'shelters' ? 'bg-blue-600 text-white border-transparent' : 'bg-emerald-600 text-white border-transparent';
       const subEl = document.getElementById('sub-filters');
       subEl.innerHTML = currentFilters().map(f => {
         const active = state.subFilter === f.id;
-        return `<button data-sub="${f.id}" class="px-2.5 py-1.5 rounded-md text-xs font-medium border transition ${
-          active ? accent : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'
-        }">${f.label}</button>`;
+        return `<button data-sub="${f.id}" class="px-2.5 py-1.5 rounded-md text-xs font-medium border transition"
+          style="${active
+            ? 'background: var(--glass-800); color: var(--glass-50); border-color: var(--glass-800);'
+            : 'background: var(--glass-50); color: var(--glass-700); border-color: var(--glass-300);'
+          }">${f.label}</button>`;
       }).join('');
       subEl.querySelectorAll('button').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -822,9 +846,11 @@
       const regEl = document.getElementById('region-pills');
       regEl.innerHTML = REGIONS.map(r => {
         const active = state.region === r.id;
-        return `<button data-reg="${r.id}" class="px-2.5 py-1 rounded-full text-xs font-medium border transition ${
-          active ? accent : 'bg-white text-slate-600 border-slate-300 hover:text-slate-900'
-        }">${r.label}</button>`;
+        return `<button data-reg="${r.id}" class="px-2.5 py-1 rounded-full text-xs font-medium border transition"
+          style="${active
+            ? 'background: var(--glass-800); color: var(--glass-50); border-color: var(--glass-800);'
+            : 'background: var(--glass-50); color: var(--glass-700); border-color: var(--glass-300);'
+          }">${r.label}</button>`;
       }).join('');
       regEl.querySelectorAll('button').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -841,24 +867,25 @@
       const noun = state.tab === 'shelters' ? 'shelter' : 'food location';
       listSummary.textContent = `Showing ${items.length} ${noun}${items.length === 1 ? '' : 's'}`;
       if (!items.length) {
-        listContainer.innerHTML = `<div class="p-6 text-center text-xs text-slate-500">No matching results. Try clearing your search or selecting "All LA".</div>`;
+        listContainer.innerHTML = `<div class="p-6 text-center text-xs" style="color: var(--glass-600);">No matching results. Try clearing your search or selecting "All LA".</div>`;
         return;
       }
-      const activeBorder = state.tab === 'shelters' ? 'border-blue-600 ring-1 ring-blue-600/20 bg-white' : 'border-emerald-600 ring-1 ring-emerald-600/20 bg-white';
       listContainer.innerHTML = items.map(item => {
         const active = state.selectedId === item.id;
         return `
-          <button data-id="${item.id}" class="w-full text-left p-3 rounded-lg border transition ${
-            active ? activeBorder + ' shadow-sm' : 'bg-white/80 border-slate-200 hover:bg-white hover:border-slate-300'
-          }">
+          <button data-id="${item.id}" class="w-full text-left p-3 rounded-lg border transition"
+            style="${active
+              ? 'background: #ffffff; border-color: var(--glass-800); box-shadow: 0 2px 8px rgba(48,50,52,0.08);'
+              : 'background: var(--glass-50); border-color: var(--glass-300);'
+            }">
             <div class="flex items-start justify-between gap-2">
-              <div class="font-semibold text-xs text-slate-900 leading-snug">${item.name}</div>
-              <span class="w-2.5 h-2.5 rounded-full shrink-0 mt-1" style="background:${dotColor(item.group)}"></span>
+              <div class="font-semibold text-xs leading-snug" style="color: var(--glass-900);">${item.name}</div>
+              <span class="w-2.5 h-2.5 rounded-full shrink-0 mt-1" style="background:${dotTone(item.group)}"></span>
             </div>
-            <div class="text-xs text-slate-500 mt-0.5">${item.region} · ${item.phone}</div>
-            <div class="text-xs text-slate-500 mt-1 line-clamp-1">${state.tab === 'shelters' ? '👥 ' + item.serves : '🕒 ' + item.hours}</div>
+            <div class="text-xs mt-0.5 font-mono" style="color: var(--glass-600);">${item.region} · ${item.phone}</div>
+            <div class="text-xs mt-1 line-clamp-1" style="color: var(--glass-700);">${state.tab === 'shelters' ? '👥 ' + item.serves : '🕒 ' + item.hours}</div>
             <div class="flex flex-wrap gap-1 mt-2">
-              ${item.offers.slice(0, 3).map(o => `<span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 text-[11px]">${o}</span>`).join('')}
+              ${item.offers.slice(0, 3).map(o => `<span class="px-1.5 py-0.5 rounded text-[11px]" style="background: var(--glass-200); color: var(--glass-800);">${o}</span>`).join('')}
             </div>
           </button>`;
       }).join('');
@@ -875,40 +902,39 @@
       const item = currentData().find(x => x.id === state.selectedId);
       if (!item) { detailCard.classList.add('hidden'); return; }
       const dirsUrl = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(item.name + ', ' + item.address)}`;
-      const btnBg = state.tab === 'shelters' ? 'bg-blue-600 hover:bg-blue-700' : 'bg-emerald-600 hover:bg-emerald-700';
       detailCard.innerHTML = `
         <div class="flex items-start justify-between gap-2 mb-2">
           <div>
-            <span class="inline-flex items-center gap-1.5 text-xs font-medium px-2 py-0.5 rounded-full mb-1 bg-slate-100 text-slate-700">
-              <span class="w-2 h-2 rounded-full" style="background:${dotColor(item.group)}"></span>${item.group} · ${item.region}
+            <span class="inline-flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-wide px-2 py-0.5 rounded mb-1" style="background: var(--glass-200); color: var(--glass-800);">
+              <span class="w-2 h-2 rounded-full" style="background:${dotTone(item.group)}"></span>${item.group} · ${item.region}
             </span>
-            <h2 class="text-sm font-bold text-slate-900 leading-snug">${item.name}</h2>
+            <h2 class="text-sm font-bold leading-snug" style="color: var(--glass-900);">${item.name}</h2>
           </div>
-          <button id="close-detail" class="text-slate-400 hover:text-slate-700 text-base leading-none px-1.5 py-0.5" title="Close">✕</button>
+          <button id="close-detail" class="text-base leading-none px-1.5 py-0.5 hover:opacity-70" style="color: var(--glass-600);" title="Close">✕</button>
         </div>
 
-        <p class="text-xs text-slate-600 mb-3">${item.notes}</p>
+        <p class="text-xs mb-3" style="color: var(--glass-700);">${item.notes}</p>
 
-        <div class="space-y-1.5 text-xs border-t border-slate-200 pt-2.5 mb-3">
-          <div><span class="text-slate-500 font-medium">Address:</span> <span class="text-slate-900">${item.address}</span></div>
-          <div><span class="text-slate-500 font-medium">Phone:</span> <a href="tel:${item.phone.replace(/[^0-9]/g,'')}" class="text-blue-600 underline">${item.phone}</a></div>
-          <div><span class="text-slate-500 font-medium">Hours:</span> <span class="text-slate-900">${item.hours}</span></div>
-          <div><span class="text-slate-500 font-medium">Serves:</span> <span class="text-slate-900">${item.serves}</span></div>
-          ${item.intake ? `<div><span class="text-slate-500 font-medium">Intake:</span> <span class="text-slate-900">${item.intake}</span></div>` : ''}
+        <div class="space-y-1.5 text-xs border-t pt-2.5 mb-3" style="border-color: var(--glass-300);">
+          <div><span class="font-medium" style="color: var(--glass-600);">Address:</span> <span style="color: var(--glass-900);">${item.address}</span></div>
+          <div><span class="font-medium" style="color: var(--glass-600);">Phone:</span> <a href="tel:${item.phone.replace(/[^0-9]/g,'')}" class="underline font-mono" style="color: var(--glass-900);">${item.phone}</a></div>
+          <div><span class="font-medium" style="color: var(--glass-600);">Hours:</span> <span style="color: var(--glass-900);">${item.hours}</span></div>
+          <div><span class="font-medium" style="color: var(--glass-600);">Serves:</span> <span style="color: var(--glass-900);">${item.serves}</span></div>
+          ${item.intake ? `<div><span class="font-medium" style="color: var(--glass-600);">Intake:</span> <span style="color: var(--glass-900);">${item.intake}</span></div>` : ''}
         </div>
 
         <div class="mb-3">
-          <div class="text-xs font-medium text-slate-500 mb-1.5">What they offer:</div>
+          <div class="text-xs font-medium mb-1.5" style="color: var(--glass-600);">What they offer:</div>
           <div class="flex flex-wrap gap-1.5">
-            ${item.offers.map(o => `<span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-800 text-xs">${o}</span>`).join('')}
+            ${item.offers.map(o => `<span class="px-2 py-0.5 rounded-md text-xs" style="background: var(--glass-200); color: var(--glass-900);">${o}</span>`).join('')}
           </div>
         </div>
 
-        <div class="flex items-center gap-2 pt-2 border-t border-slate-200">
-          <a href="${dirsUrl}" target="_blank" rel="noopener" class="flex-1 text-center py-2 px-3 rounded-md ${btnBg} text-white text-xs font-semibold">
+        <div class="flex items-center gap-2 pt-2 border-t" style="border-color: var(--glass-300);">
+          <a href="${dirsUrl}" target="_blank" rel="noopener" class="flex-1 text-center py-2 px-3 rounded-md text-xs font-semibold transition hover:opacity-90" style="background: var(--glass-900); color: var(--glass-50);">
             🧭 Get Directions
           </a>
-          <a href="tel:${item.phone.replace(/[^0-9]/g,'')}" class="py-2 px-3 rounded-md border border-slate-300 bg-white text-slate-800 text-xs font-semibold hover:bg-slate-50">
+          <a href="tel:${item.phone.replace(/[^0-9]/g,'')}" class="py-2 px-3 rounded-md border text-xs font-semibold transition hover:opacity-80" style="background: var(--glass-50); border-color: var(--glass-400); color: var(--glass-900);">
             📞 Call
           </a>
         </div>
@@ -956,17 +982,16 @@
     tabShelters.addEventListener('click', () => switchTab('shelters'));
     tabFood.addEventListener('click', () => switchTab('food'));
 
-    // Map / Satellite toggle
     const btnRoad = document.getElementById('map-type-road');
     const btnSat = document.getElementById('map-type-sat');
     function setMapType(t) {
       state.mapType = t;
-      btnRoad.className = t === 'm'
-        ? 'px-2.5 py-1 rounded border text-xs font-medium bg-blue-600 text-white border-transparent'
-        : 'px-2.5 py-1 rounded border text-xs font-medium bg-white text-slate-700 border-slate-300 hover:bg-slate-50';
-      btnSat.className = t === 'k'
-        ? 'px-2.5 py-1 rounded border text-xs font-medium bg-blue-600 text-white border-transparent'
-        : 'px-2.5 py-1 rounded border text-xs font-medium bg-white text-slate-700 border-slate-300 hover:bg-slate-50';
+      btnRoad.style.background = t === 'm' ? 'var(--glass-800)' : 'var(--glass-50)';
+      btnRoad.style.color = t === 'm' ? 'var(--glass-50)' : 'var(--glass-700)';
+      btnRoad.style.borderColor = t === 'm' ? 'var(--glass-800)' : 'var(--glass-400)';
+      btnSat.style.background = t === 'k' ? 'var(--glass-800)' : 'var(--glass-50)';
+      btnSat.style.color = t === 'k' ? 'var(--glass-50)' : 'var(--glass-700)';
+      btnSat.style.borderColor = t === 'k' ? 'var(--glass-800)' : 'var(--glass-400)';
       const item = currentData().find(x => x.id === state.selectedId);
       if (item) updateGoogleMap(`${item.name}, ${item.address}`, 16, `Pinned: ${item.name}`);
       else {
@@ -976,13 +1001,13 @@
     }
     btnRoad.addEventListener('click', () => setMapType('m'));
     btnSat.addEventListener('click', () => setMapType('k'));
+    setMapType('m');
 
     searchInput.addEventListener('input', (e) => {
       state.search = e.target.value;
       renderAll(false);
     });
 
-    // Mobile toggle
     const mobMapBtn = document.getElementById('mob-map-btn');
     const mobListBtn = document.getElementById('mob-list-btn');
     const listPane = document.getElementById('list-pane');
@@ -990,12 +1015,12 @@
     function showMobilePane(which) {
       if (which === 'map') {
         mapPane.classList.remove('hidden'); mapPane.classList.add('flex'); listPane.classList.add('hidden');
-        mobMapBtn.classList.add('border-blue-600', 'text-blue-700'); mobMapBtn.classList.remove('border-transparent', 'text-slate-500');
-        mobListBtn.classList.remove('border-blue-600', 'text-blue-700'); mobListBtn.classList.add('border-transparent', 'text-slate-500');
+        mobMapBtn.style.borderColor = 'var(--glass-900)'; mobMapBtn.style.color = 'var(--glass-900)';
+        mobListBtn.style.borderColor = 'transparent'; mobListBtn.style.color = 'var(--glass-600)';
       } else {
         listPane.classList.remove('hidden'); listPane.classList.add('flex'); mapPane.classList.add('hidden');
-        mobListBtn.classList.add('border-blue-600', 'text-blue-700'); mobListBtn.classList.remove('border-transparent', 'text-slate-500');
-        mobMapBtn.classList.remove('border-blue-600', 'text-blue-700'); mobMapBtn.classList.add('border-transparent', 'text-slate-500');
+        mobListBtn.style.borderColor = 'var(--glass-900)'; mobListBtn.style.color = 'var(--glass-900)';
+        mobMapBtn.style.borderColor = 'transparent'; mobMapBtn.style.color = 'var(--glass-600)';
       }
     }
     mobMapBtn.addEventListener('click', () => showMobilePane('map'));
