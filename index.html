@@ -3,22 +3,27 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Los Angeles Homeless Resources — Shelters &amp; Free Food Maps</title>
+  <title>youareweare — LA Shelters, Free Food, Free Restrooms &amp; Jobs</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <style>
     :root {
-      --glass-50: #F0F3F3;
-      --glass-100: #E4EAE8;
-      --glass-200: #D7E0DE;
-      --glass-300: #CDD8D6;
-      --glass-400: #AAB3B2;
+      --dune-navy: #1A2B4A;
+      --dune-slate: #476285;
+      --dune-mist: #B2B4AF;
+      --dune-sand: #CCA371;
+      --dune-ochre: #A9733F;
+      --glass-50: #F8F6F2;
+      --glass-100: #EFECE6;
+      --glass-200: #E2DDD4;
+      --glass-300: #D1CBC0;
+      --glass-400: #B2B4AF;
       --glass-500: #8B9292;
-      --glass-600: #6D7373;
-      --glass-700: #535758;
-      --glass-800: #3E4142;
-      --glass-900: #303234;
+      --glass-600: #476285;
+      --glass-700: #334866;
+      --glass-800: #1A2B4A;
+      --glass-900: #1A2B4A;
     }
     * { box-sizing: border-box; }
     html, body {
@@ -51,35 +56,41 @@
 </head>
 <body class="antialiased m-0 p-0 min-h-screen flex flex-col">
 
-  <!-- Top Header + Main 3-Tab Navigation -->
-  <header class="border-b px-3 sm:px-4 py-2.5 flex flex-col md:flex-row md:items-center md:justify-between gap-2.5 w-full" style="background: var(--glass-300); border-color: var(--glass-400);">
+  <!-- Top Header + Main 4-Tab Navigation -->
+  <header class="border-b px-3 sm:px-4 py-2.5 flex flex-col md:flex-row md:items-center md:justify-between gap-2.5 w-full" style="background: linear-gradient(135deg, #1A2B4A 0%, #476285 100%); border-color: #1A2B4A;">
     <div class="flex items-center justify-between gap-2 min-w-0">
       <div class="flex items-center gap-2.5 min-w-0">
-        <div id="brand-icon" class="w-8 h-8 sm:w-9 sm:h-9 rounded-lg flex items-center justify-center shrink-0 font-bold text-sm sm:text-base" style="background: var(--glass-900); color: var(--glass-50);">
-          🏠
+        <!-- Custom youareweare SVG Logo -->
+        <div id="brand-icon" class="w-9 h-9 rounded-lg flex items-center justify-center shrink-0 border" style="background: rgba(204, 163, 113, 0.16); border-color: #CCA371;">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="8.5" cy="7.5" r="2.5" stroke="#CCA371" stroke-width="1.8"/>
+            <circle cx="15.5" cy="7.5" r="2.5" stroke="#F8F6F2" stroke-width="1.8"/>
+            <path d="M4 17.5C4 14.8 6 13 8.5 13C10.1 13 11.4 13.7 12 14.8C12.6 13.7 13.9 13 15.5 13C18 13 20 14.8 20 17.5" stroke="#CCA371" stroke-width="1.8" stroke-linecap="round"/>
+            <path d="M9.5 17.5C9.5 15.5 10.6 14.2 12 14.2C13.4 14.2 14.5 15.5 14.5 17.5" stroke="#F8F6F2" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
         </div>
         <div class="min-w-0">
-          <div class="flex items-center gap-1.5">
-            <span class="hidden sm:inline-block text-[11px] font-mono tracking-wider uppercase px-1.5 py-0.5 rounded" style="background: var(--glass-200); color: var(--glass-700);">LA COUNTY</span>
-            <h1 class="text-sm sm:text-base font-bold leading-tight truncate" style="color: var(--glass-900);">LA Homeless Resources</h1>
+          <div class="flex items-center gap-2">
+            <h1 class="text-base sm:text-lg font-bold tracking-tight leading-tight truncate" style="color: #F8F6F2;">youareweare</h1>
+            <span class="hidden sm:inline-block text-[10px] font-mono tracking-wider uppercase px-1.5 py-0.5 rounded" style="background: rgba(204, 163, 113, 0.22); color: #CCA371; border: 1px solid rgba(204, 163, 113, 0.4);">LA</span>
           </div>
-          <p class="text-[11px] sm:text-xs truncate" style="color: var(--glass-700);">Shelters, free food &amp; Throne restrooms</p>
+          <p class="text-[11px] sm:text-xs truncate" style="color: #E2DDD4;">Shelters · Free Food · Free Restrooms · Jobs</p>
         </div>
       </div>
 
       <!-- Emergency Helplines (compact on mobile) -->
       <div class="flex items-center gap-1.5 text-xs shrink-0 md:order-3">
-        <a href="tel:211" class="px-2.5 py-1.5 rounded-md font-semibold border transition hover:opacity-90 flex items-center gap-1 whitespace-nowrap" style="background: var(--glass-50); border-color: var(--glass-400); color: var(--glass-900);">
+        <a href="tel:211" class="px-2.5 py-1.5 rounded-md font-semibold border transition hover:opacity-90 flex items-center gap-1 whitespace-nowrap" style="background: #CCA371; border-color: #A9733F; color: #1A2B4A;">
           <span>📞</span> <span>2-1-1</span>
         </a>
-        <a href="tel:2136833333" class="hidden lg:flex px-3 py-1.5 rounded-md font-medium border transition hover:opacity-90 items-center gap-1.5 whitespace-nowrap" style="background: var(--glass-50); border-color: var(--glass-400); color: var(--glass-900);">
+        <a href="tel:2136833333" class="hidden lg:flex px-3 py-1.5 rounded-md font-medium border transition hover:opacity-90 items-center gap-1.5 whitespace-nowrap" style="background: rgba(248, 246, 242, 0.12); border-color: rgba(248, 246, 242, 0.25); color: #F8F6F2;">
           <span>🏛️</span> <span>LAHSA (213) 683-3333</span>
         </a>
       </div>
     </div>
 
     <!-- Primary 4 Tabs: Shelters | Food | Restrooms | Jobs -->
-    <nav role="tablist" aria-label="Resource Maps" class="w-full md:w-auto grid grid-cols-4 md:flex items-center p-1 rounded-lg border gap-1 md:order-2" style="background: var(--glass-200); border-color: var(--glass-400);">
+    <nav role="tablist" aria-label="Resource Maps" class="w-full md:w-auto grid grid-cols-4 md:flex items-center p-1 rounded-lg border gap-1 md:order-2" style="background: rgba(26, 43, 74, 0.45); border-color: rgba(248, 246, 242, 0.2);">
       <button id="tab-shelters" role="tab" aria-selected="true"
         class="px-1.5 sm:px-3.5 py-1.5 rounded-md text-[11px] sm:text-xs font-semibold transition flex items-center justify-center gap-1 whitespace-nowrap">
         <span>🏠</span> <span>Shelters</span>
@@ -88,17 +99,17 @@
       <button id="tab-food" role="tab" aria-selected="false"
         class="px-1.5 sm:px-3.5 py-1.5 rounded-md text-[11px] sm:text-xs font-semibold transition flex items-center justify-center gap-1 whitespace-nowrap">
         <span>🍽️</span> <span>Food</span>
-        <span class="hidden sm:inline px-1.5 py-0.5 rounded-full text-[11px] font-mono" style="background: rgba(48,50,52,0.1);">24</span>
+        <span class="hidden sm:inline px-1.5 py-0.5 rounded-full text-[11px] font-mono" style="background: rgba(255,255,255,0.15);">24</span>
       </button>
       <button id="tab-restrooms" role="tab" aria-selected="false"
         class="px-1.5 sm:px-3.5 py-1.5 rounded-md text-[11px] sm:text-xs font-semibold transition flex items-center justify-center gap-1 whitespace-nowrap">
         <span>🚻</span> <span>Restrooms</span>
-        <span class="hidden sm:inline px-1.5 py-0.5 rounded-full text-[11px] font-mono" style="background: rgba(48,50,52,0.1);">24</span>
+        <span class="hidden sm:inline px-1.5 py-0.5 rounded-full text-[11px] font-mono" style="background: rgba(255,255,255,0.15);">24</span>
       </button>
       <button id="tab-jobs" role="tab" aria-selected="false"
         class="px-1.5 sm:px-3.5 py-1.5 rounded-md text-[11px] sm:text-xs font-semibold transition flex items-center justify-center gap-1 whitespace-nowrap">
         <span>💼</span> <span>Jobs</span>
-        <span class="hidden sm:inline px-1.5 py-0.5 rounded-full text-[11px] font-mono" style="background: rgba(48,50,52,0.1);">16</span>
+        <span class="hidden sm:inline px-1.5 py-0.5 rounded-full text-[11px] font-mono" style="background: rgba(255,255,255,0.15);">16</span>
       </button>
     </nav>
   </header>
@@ -415,15 +426,14 @@
       tabFood.setAttribute('aria-selected', isFood);
       tabRestrooms.setAttribute('aria-selected', isRestroom);
       tabJobs.setAttribute('aria-selected', isJobs);
-      tabShelters.style.background = isShelter ? 'var(--glass-900)' : 'transparent';
-      tabShelters.style.color = isShelter ? 'var(--glass-50)' : 'var(--glass-700)';
-      tabFood.style.background = isFood ? 'var(--glass-900)' : 'transparent';
-      tabFood.style.color = isFood ? 'var(--glass-50)' : 'var(--glass-700)';
-      tabRestrooms.style.background = isRestroom ? 'var(--glass-900)' : 'transparent';
-      tabRestrooms.style.color = isRestroom ? 'var(--glass-50)' : 'var(--glass-700)';
-      tabJobs.style.background = isJobs ? 'var(--glass-900)' : 'transparent';
-      tabJobs.style.color = isJobs ? 'var(--glass-50)' : 'var(--glass-700)';
-      brandIcon.textContent = isShelter ? '🏠' : (isFood ? '🍽️' : (isRestroom ? '🚻' : '💼'));
+      tabShelters.style.background = isShelter ? '#CCA371' : 'transparent';
+      tabShelters.style.color = isShelter ? '#1A2B4A' : '#E2DDD4';
+      tabFood.style.background = isFood ? '#CCA371' : 'transparent';
+      tabFood.style.color = isFood ? '#1A2B4A' : '#E2DDD4';
+      tabRestrooms.style.background = isRestroom ? '#CCA371' : 'transparent';
+      tabRestrooms.style.color = isRestroom ? '#1A2B4A' : '#E2DDD4';
+      tabJobs.style.background = isJobs ? '#CCA371' : 'transparent';
+      tabJobs.style.color = isJobs ? '#1A2B4A' : '#E2DDD4';
       searchInput.placeholder = isShelter
         ? 'Search shelters, areas, or needs...'
         : (isFood
