@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Los Angeles Homeless Resources — Shelters &amp; Free Food Maps</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <style>
     :root {
       --glass-50: #F0F3F3;
@@ -26,8 +28,22 @@
     .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
     .custom-scroll::-webkit-scrollbar-thumb { background: var(--glass-400); border-radius: 999px; }
     .glass-panel {
-      background: rgba(240, 243, 243, 0.92);
+      background: rgba(240, 243, 243, 0.94);
       backdrop-filter: blur(12px);
+    }
+    .leaflet-container {
+      background: var(--glass-200);
+      font-family: inherit;
+    }
+    .leaflet-popup-content-wrapper {
+      background: var(--glass-50);
+      color: var(--glass-900);
+      border: 1px solid var(--glass-400);
+      border-radius: 8px;
+      box-shadow: 0 4px 14px rgba(48, 50, 52, 0.14);
+    }
+    .leaflet-popup-tip {
+      background: var(--glass-50);
     }
   </style>
 </head>
@@ -44,7 +60,7 @@
           <span class="text-[11px] font-mono tracking-wider uppercase px-1.5 py-0.5 rounded" style="background: var(--glass-200); color: var(--glass-700);">LA COUNTY</span>
           <h1 class="text-base font-bold leading-tight truncate" style="color: var(--glass-900);">Homeless Resource Maps</h1>
         </div>
-        <p class="text-xs truncate" style="color: var(--glass-700);">Google Maps Directory · Shelters, bridge housing &amp; free food programs</p>
+        <p class="text-xs truncate" style="color: var(--glass-700);">Interactive LA Street Map · All shelters &amp; free food locations plotted</p>
       </div>
     </div>
 
@@ -91,70 +107,61 @@
 
   <!-- Mobile View Switcher -->
   <div class="md:hidden flex border-b text-xs font-semibold" style="background: var(--glass-100); border-color: var(--glass-300);">
-    <button id="mob-list-btn" class="flex-1 py-2.5 border-b-2" style="border-color: var(--glass-900); color: var(--glass-900);">Locations List</button>
-    <button id="mob-map-btn" class="flex-1 py-2.5 border-b-2 border-transparent" style="color: var(--glass-600);">Google Map</button>
+    <button id="mob-map-btn" class="flex-1 py-2.5 border-b-2" style="border-color: var(--glass-900); color: var(--glass-900);">Interactive Map</button>
+    <button id="mob-list-btn" class="flex-1 py-2.5 border-b-2 border-transparent" style="color: var(--glass-600);">Locations List</button>
   </div>
 
   <!-- Main Workspace -->
   <main class="flex-1 flex flex-col md:flex-row min-h-0 overflow-hidden" style="height: calc(100vh - 156px); min-height: 540px;">
 
     <!-- Left Sidebar List -->
-    <aside id="list-pane" class="flex md:w-[370px] lg:w-[400px] shrink-0 border-r flex-col min-h-0" style="background: var(--glass-100); border-color: var(--glass-300);">
+    <aside id="list-pane" class="hidden md:flex md:w-[370px] lg:w-[400px] shrink-0 border-r flex-col min-h-0" style="background: var(--glass-100); border-color: var(--glass-300);">
       <div class="px-3 py-2 border-b flex items-center justify-between text-xs" style="background: var(--glass-200); border-color: var(--glass-300); color: var(--glass-700);">
         <span id="list-summary" class="font-semibold">Showing 22 shelters</span>
-        <span class="text-[11px] font-mono" style="color: var(--glass-600);">Select to pin</span>
+        <span class="text-[11px] font-mono" style="color: var(--glass-600);">Click card or map pin</span>
       </div>
       <div id="list-container" class="flex-1 overflow-y-auto p-3 space-y-2 custom-scroll"></div>
     </aside>
 
-    <!-- Right Google Maps Pane + Detail Card -->
-    <section id="map-pane" class="hidden md:flex flex-1 relative flex-col min-h-0 overflow-hidden" style="background: var(--glass-200);">
+    <!-- Right Interactive Map + Detail Card -->
+    <section id="map-pane" class="flex flex-1 relative flex-col min-h-0 overflow-hidden" style="background: var(--glass-200);">
       <!-- Map Toolbar -->
-      <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 border-b text-xs" style="background: var(--glass-50); border-color: var(--glass-300);">
+      <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 border-b text-xs z-10" style="background: var(--glass-50); border-color: var(--glass-300);">
         <div class="flex items-center gap-2 min-w-0">
           <span class="w-2 h-2 rounded-full shrink-0" style="background: var(--glass-800);"></span>
-          <span class="font-semibold truncate" style="color: var(--glass-900);" id="map-status">Showing: Greater Los Angeles</span>
+          <span class="font-semibold truncate" style="color: var(--glass-900);" id="map-status">Showing all 22 shelters across Greater LA</span>
         </div>
         <div class="flex items-center gap-1.5 shrink-0">
-          <button id="map-type-road" class="px-2.5 py-1 rounded border text-xs font-medium">Map</button>
-          <button id="map-type-sat" class="px-2.5 py-1 rounded border text-xs font-medium">Satellite</button>
-          <a id="open-gmaps-ext" href="https://www.google.com/maps/search/homeless+shelter+Los+Angeles+CA" target="_blank" rel="noopener"
-            class="px-2.5 py-1 rounded border text-xs font-medium transition hover:opacity-80"
+          <button id="fit-all-btn" class="px-2.5 py-1 rounded border text-xs font-medium transition hover:opacity-80"
             style="background: var(--glass-100); border-color: var(--glass-400); color: var(--glass-900);">
-            ↗ Open in Google Maps
-          </a>
+            ⌖ Show All Pins
+          </button>
+          <button id="map-type-road" class="px-2.5 py-1 rounded border text-xs font-medium">Street</button>
+          <button id="map-type-sat" class="px-2.5 py-1 rounded border text-xs font-medium">Satellite</button>
         </div>
       </div>
 
-      <!-- Live Google Maps Embed -->
+      <!-- Leaflet Map Container -->
       <div class="flex-1 relative min-h-0">
-        <iframe
-          id="gmap-frame"
-          title="Google Map of Los Angeles Homeless Resources"
-          class="w-full h-full border-0 block"
-          loading="lazy"
-          referrerpolicy="no-referrer-when-downgrade"
-          allowfullscreen
-          src="https://maps.google.com/maps?q=601+S+San+Pedro+St+Los+Angeles+CA+90014&t=m&z=15&output=embed">
-        </iframe>
+        <div id="map" class="w-full h-full z-0"></div>
 
         <!-- Floating Detail Card -->
-        <div id="detail-card" class="hidden absolute bottom-3 left-3 right-3 md:left-auto md:right-3 md:w-[400px] z-20 glass-panel border rounded-xl shadow-xl p-4 max-h-[68%] overflow-y-auto custom-scroll" style="border-color: var(--glass-400);"></div>
+        <div id="detail-card" class="hidden absolute bottom-3 left-3 right-3 md:left-auto md:right-3 md:w-[400px] z-[1000] glass-panel border rounded-xl shadow-xl p-4 max-h-[68%] overflow-y-auto custom-scroll" style="border-color: var(--glass-400);"></div>
       </div>
     </section>
   </main>
 
   <script>
     const REGIONS = [
-      { id: 'all', label: 'All LA', query: 'Los Angeles, CA', zoom: 11 },
-      { id: 'Downtown / Skid Row', label: 'Downtown / Skid Row', query: 'Skid Row, Los Angeles, CA', zoom: 15 },
-      { id: 'Hollywood', label: 'Hollywood', query: 'Hollywood, Los Angeles, CA', zoom: 14 },
-      { id: 'Westside', label: 'Westside / Venice', query: 'Venice and Santa Monica, CA', zoom: 13 },
-      { id: 'San Fernando Valley', label: 'Valley', query: 'North Hollywood, CA', zoom: 12 },
-      { id: 'South LA', label: 'South LA', query: 'South Los Angeles, CA', zoom: 13 },
-      { id: 'East LA', label: 'East LA', query: 'Boyle Heights, Los Angeles, CA', zoom: 14 },
-      { id: 'Pasadena / SGV', label: 'Pasadena / SGV', query: 'Pasadena, CA', zoom: 13 },
-      { id: 'Long Beach', label: 'Long Beach', query: 'Downtown Long Beach, CA', zoom: 14 }
+      { id: 'all', label: 'All LA' },
+      { id: 'Downtown / Skid Row', label: 'Downtown / Skid Row' },
+      { id: 'Hollywood', label: 'Hollywood' },
+      { id: 'Westside', label: 'Westside / Venice' },
+      { id: 'San Fernando Valley', label: 'Valley' },
+      { id: 'South LA', label: 'South LA' },
+      { id: 'East LA', label: 'East LA' },
+      { id: 'Pasadena / SGV', label: 'Pasadena / SGV' },
+      { id: 'Long Beach', label: 'Long Beach' }
     ];
 
     const SHELTER_FILTERS = [
@@ -173,597 +180,60 @@
     ];
 
     const SHELTERS = [
-      {
-        id: 'midnight-mission-shelter',
-        name: 'The Midnight Mission — Safe Sleep & Shelter',
-        region: 'Downtown / Skid Row',
-        group: 'Adults',
-        address: '601 S. San Pedro St, Los Angeles, CA 90014',
-        phone: '(213) 624-9258',
-        hours: 'Open 24/7 — Walk-ins welcome',
-        intake: 'Walk-in; no ID required. Service animals welcome.',
-        serves: 'Single adults (men & women) and select family spaces.',
-        offers: ['24/7 Emergency Shelter', '3 Hot Meals Daily', '24/7 Showers & Restrooms', 'Recovery Program', 'Housing Navigation'],
-        notes: 'Low-barrier Skid Row shelter offering immediate safe sleep, meals, and crisis support.'
-      },
-      {
-        id: 'union-rescue-shelter',
-        name: 'Union Rescue Mission Shelter',
-        region: 'Downtown / Skid Row',
-        group: 'Women & Families',
-        address: '545 S. San Pedro St, Los Angeles, CA 90013',
-        phone: '(213) 347-6351',
-        hours: 'Open 24/7 (Intake: M–F 8:30 AM–5 PM; After-hours: 213-316-2711)',
-        intake: 'Call to start intake or walk up to front desk.',
-        serves: 'Men, women, and families with children.',
-        offers: ['Emergency Beds', 'Family & Women Floors', '3 Daily Meals', 'Medical & Dental Clinic', 'Childcare & Tutoring'],
-        notes: 'One of the largest shelters in LA with dedicated safe floors for single women and families.'
-      },
-      {
-        id: 'la-mission-shelter',
-        name: 'Los Angeles Mission — Emergency & Recovery Shelter',
-        region: 'Downtown / Skid Row',
-        group: 'Adults',
-        address: '303 E. 5th St, Los Angeles, CA 90013',
-        phone: '(213) 629-1227',
-        hours: 'Open 24/7 (Intake Mon–Fri 8:00 AM–4:30 PM, ext. 347)',
-        intake: 'Call ext. 347 or visit front desk for bed availability.',
-        serves: 'Adult men and women (including Anne Douglas Center for Women).',
-        offers: ['Overnight Shelter', '3 Hot Meals Daily', 'Showers & Clothing', 'Job Training', 'Addiction Recovery'],
-        notes: 'Provides emergency beds, showers, meals, and long-term residential recovery programs.'
-      },
-      {
-        id: 'cardinal-manning',
-        name: 'St. Vincent de Paul — Cardinal Manning Center',
-        region: 'Downtown / Skid Row',
-        group: 'Adults',
-        address: '231 Winston St, Los Angeles, CA 90013',
-        phone: '(213) 229-9971',
-        hours: 'Open 24/7 (Call for bed availability & CES referral)',
-        intake: 'LAHSA / CES referral or call (213) 229-9971.',
-        serves: 'Adult men experiencing homelessness (65-bed interim housing).',
-        offers: ['Interim Housing (65 Beds)', 'Meals', 'Mental Health Support', 'Case Management', 'Permanent Housing Placement'],
-        notes: 'Housing First, harm-reduction transitional shelter in Skid Row.'
-      },
-      {
-        id: 'skid-row-care-campus',
-        name: 'LA County Skid Row Care Campus',
-        region: 'Downtown / Skid Row',
-        group: 'Access Center',
-        address: '442 S. Crocker St, Los Angeles, CA 90013',
-        phone: '(213) 683-3333',
-        hours: 'Daily: 7:00 AM–10:30 PM — No appointment needed',
-        intake: 'Walk-in; no appointment or referral needed.',
-        serves: 'All unhoused adults in Downtown LA / Skid Row.',
-        offers: ['Shelter & Housing Referrals', 'Medical & Mental Health Care', 'Showers & Restrooms', 'Substance Use Support', 'Safe Drop-In Space'],
-        notes: 'LA County Housing for Health flagship walk-in care and shelter connection hub.'
-      },
-      {
-        id: 'dwc-day-center',
-        name: "Downtown Women's Center (Day Shelter & Housing)",
-        region: 'Downtown / Skid Row',
-        group: 'Women & Families',
-        address: '442 S. San Pedro St, Los Angeles, CA 90013',
-        phone: '(213) 680-0600',
-        hours: 'Daily 7:30 AM–3:00 PM (Thu until 12:00 PM)',
-        intake: 'Walk-in for daytime shelter & housing navigation.',
-        serves: 'Single women and gender-diverse individuals.',
-        offers: ['Safe Daytime Shelter', 'Meals & Showers', 'Mail & Phone Access', 'Permanent Supportive Housing', 'Trauma-Informed Care'],
-        notes: "LA's premier women-focused center offering daytime safety and pathways to permanent housing."
-      },
-      {
-        id: 'good-shepherd',
-        name: 'Good Shepherd Center for Homeless Women & Children',
-        region: 'Downtown / Skid Row',
-        group: 'Women & Families',
-        address: '1650 Rockwood St, Los Angeles, CA 90026',
-        phone: '(213) 235-1460',
-        hours: 'Mon–Fri: 8:30 AM–4:30 PM (Call for shelter intake)',
-        intake: 'Call (213) 235-1460 or referral via 2-1-1.',
-        serves: 'Single women and mothers with children.',
-        offers: ['Emergency & Bridge Housing', 'Meals', 'Case Management', 'Job Readiness', 'Child Support'],
-        notes: 'Safe, supportive residential shelter in Echo Park / Westlake for women and children.'
-      },
-      {
-        id: 'covenant-house',
-        name: 'Covenant House California — Hollywood Youth Shelter',
-        region: 'Hollywood',
-        group: 'Youth',
-        address: '1325 N. Western Ave, Hollywood, CA 90027',
-        phone: '(323) 461-3131',
-        hours: 'Open 24/7 (Hotline: 866-268-3683)',
-        intake: '24/7 walk-in or call hotline.',
-        serves: 'Unhoused and runaway youth ages 18–24.',
-        offers: ['24/7 Emergency Youth Shelter', 'Hot Meals', 'Medical & Mental Health', 'Education & Job Prep', 'Transitional Housing'],
-        notes: 'Immediate, safe 24/7 shelter and wraparound services exclusively for young adults.'
-      },
-      {
-        id: 'my-friends-place',
-        name: "My Friend's Place — Youth Resource Center",
-        region: 'Hollywood',
-        group: 'Youth',
-        address: '5850 Hollywood Blvd, Los Angeles, CA 90028',
-        phone: '(323) 908-0011',
-        hours: 'Mon, Tue, Thu, Fri: 10:00 AM–4:30 PM',
-        intake: 'Walk-in drop-in center for youth.',
-        serves: 'Youth ages 12–25 experiencing homelessness.',
-        offers: ['Shelter & Housing Placement', 'Hot Meals', 'Showers & Laundry', 'Health Care', 'Creative Arts & Employment'],
-        notes: 'Low-barrier Hollywood drop-in center connecting youth directly to emergency beds and housing.'
-      },
-      {
-        id: 'lgbt-center-youth',
-        name: 'Los Angeles LGBT Center — Youth Center on Highland',
-        region: 'Hollywood',
-        group: 'Youth',
-        address: '1220 N. Highland Ave, Los Angeles, CA 90038',
-        phone: '(323) 860-2280',
-        hours: 'Daily: 8:30 AM–5:30 PM (Shelter beds 24/7)',
-        intake: 'Walk-in during daytime hours for shelter assessment.',
-        serves: 'LGBTQ+ and allied youth ages 12–24.',
-        offers: ['Emergency & Transitional Beds', '3 Meals/Day', 'Showers & Clothing', 'Mental Health', 'GED & Job Support'],
-        notes: 'Affirming shelter and resource hub for LGBTQ+ youth in Hollywood.'
-      },
-      {
-        id: 'path-metro-villas',
-        name: 'PATH — Making It Home (Interim Housing & Access)',
-        region: 'Hollywood',
-        group: 'Access Center',
-        address: '340 N. Madison Ave, Los Angeles, CA 90004',
-        phone: '(323) 644-2200',
-        hours: 'Mon–Fri: 8:30 AM–5:00 PM',
-        intake: 'Walk-in or call for CES housing & shelter intake.',
-        serves: 'Adults, families, and veterans across Metro LA.',
-        offers: ['Interim Housing Placement', 'Veterans Housing (SSVF)', 'Case Management', 'Street Outreach', 'Benefits Advocacy'],
-        notes: 'Major LA regional hub connecting unhoused neighbors to interim and permanent housing.'
-      },
-      {
-        id: 'the-people-concern-sm',
-        name: 'The People Concern — Access Center & Samoshel',
-        region: 'Westside',
-        group: 'Adults',
-        address: '503 Olympic Blvd, Santa Monica, CA 90401',
-        phone: '(310) 450-4050',
-        hours: 'Access Center: Mon–Fri 8:00 AM–4:00 PM; Shelter 24/7',
-        intake: 'Walk-in at Access Center for shelter & housing intake.',
-        serves: 'Unhoused adults on the Westside.',
-        offers: ['Interim Housing (Samoshel)', 'Showers & Mail', 'Mental Health & Medical', 'Meals', 'Housing Navigation'],
-        notes: 'Primary Westside shelter and coordinated entry hub serving Santa Monica and Venice.'
-      },
-      {
-        id: 'venice-bridge-home',
-        name: 'A Bridge Home — Venice (PATH)',
-        region: 'Westside',
-        group: 'Adults',
-        address: '100 Sunset Ave, Venice, CA 90291',
-        phone: '(323) 644-2200',
-        hours: '24/7 residential bridge housing (via outreach/CES referral)',
-        intake: 'Referral through Westside outreach teams or St. Joseph Center.',
-        serves: 'Unhoused adults and youth in the Venice area (154 beds).',
-        offers: ['24/7 Bridge Housing', '3 Daily Meals', 'Pet-Friendly', 'Storage', 'On-Site Case Management'],
-        notes: 'Low-barrier, pet-friendly bridge housing site steps from Venice Beach.'
-      },
-      {
-        id: 'st-joseph-access',
-        name: 'St. Joseph Center — Westside Access Center',
-        region: 'Westside',
-        group: 'Access Center',
-        address: '204 Hampton Dr, Venice, CA 90291',
-        phone: '(310) 396-6468',
-        hours: 'Mon–Fri: 8:00 AM–5:00 PM',
-        intake: 'Walk-in or call for Westside shelter & family housing intake.',
-        serves: 'Single adults, families, and youth on the Westside.',
-        offers: ['Emergency Shelter Referrals', 'Family Housing Intake', 'Food Pantry & Café', 'Mental Health', 'Job Training'],
-        notes: 'Central Westside CES Access Center for emergency shelter and permanent housing.'
-      },
-      {
-        id: 'la-family-housing',
-        name: 'LA Family Housing — Valley Access Center & Shelter',
-        region: 'San Fernando Valley',
-        group: 'Women & Families',
-        address: '7817 Lankershim Blvd, North Hollywood, CA 91605',
-        phone: '(818) 255-2766',
-        hours: 'Mon–Fri: 8:00 AM–5:00 PM (Shelter 24/7)',
-        intake: 'Walk-in or call (818) 255-2766 for Valley intake.',
-        serves: 'Families and single adults in the San Fernando Valley.',
-        offers: ['Family & Adult Bridge Housing', 'CES Access Center', 'Meals & Showers', 'Health Clinic', 'Permanent Housing'],
-        notes: 'Primary San Fernando Valley homeless services hub and emergency family shelter.'
-      },
-      {
-        id: 'hope-noho-shelter',
-        name: 'Hope the Mission — North Hollywood Bridge Housing',
-        region: 'San Fernando Valley',
-        group: 'Adults',
-        address: '6255 Laurel Canyon Blvd, North Hollywood, CA 91606',
-        phone: '(818) 392-0020',
-        hours: 'Open 24/7 (via Valley outreach / CES referral)',
-        intake: 'Call (818) 392-0020 or connect via LAFH Access Center.',
-        serves: 'Unhoused adult men and women in the Valley.',
-        offers: ['Year-Round Bridge Housing', '3 Daily Meals', 'Showers & Laundry', 'Pet-Friendly', 'Housing Navigation'],
-        notes: 'First year-round bridge housing shelter in the San Fernando Valley with full support services.'
-      },
-      {
-        id: 'hope-tiny-homes-valley',
-        name: 'Hope the Mission — Chandler Tiny Home Village',
-        region: 'San Fernando Valley',
-        group: 'Adults',
-        address: '11471 Chandler Blvd, North Hollywood, CA 91601',
-        phone: '(818) 392-0020',
-        hours: 'Open 24/7 (via CES / outreach referral)',
-        intake: 'Referral via Valley outreach or 2-1-1.',
-        serves: 'Unhoused adults and couples in North Hollywood.',
-        offers: ['Private Pallet Cabins', '3 Meals Daily', 'Pets Welcome', 'Showers & Laundry', 'Case Management'],
-        notes: 'Safe, private lockable tiny-home cabins with 24/7 security and housing navigation.'
-      },
-      {
-        id: '1736-family-crisis',
-        name: '1736 Family Crisis Center — Shelter & Youth Services',
-        region: 'South LA',
-        group: 'Women & Families',
-        address: '2116 Arlington Ave, Los Angeles, CA 90018',
-        phone: '(213) 745-6434',
-        hours: '24/7 Crisis Hotline: (213) 745-6434 / (310) 379-3620',
-        intake: 'Call 24/7 hotline for confidential emergency shelter placement.',
-        serves: 'Domestic violence survivors, families, veterans, and youth.',
-        offers: ['Confidential Emergency Shelter', '24/7 Crisis Hotline', 'Counseling & Legal Aid', 'Veterans Support', 'Job Services'],
-        notes: 'Provides safe emergency shelter for survivors of domestic violence, homeless families, and youth.'
-      },
-      {
-        id: 'hopics-south-la',
-        name: 'HOPICS — South LA CES Access Center',
-        region: 'South LA',
-        group: 'Access Center',
-        address: '5715 S. Broadway, Los Angeles, CA 90037',
-        phone: '(323) 948-0444',
-        hours: 'Mon–Fri: 8:30 AM–5:00 PM',
-        intake: 'Walk-in or call for South LA emergency shelter & motel vouchers.',
-        serves: 'Adults, families, and youth in South Los Angeles (SPA 6).',
-        offers: ['Emergency Shelter Placement', 'Motel Vouchers (Eligible)', 'Rapid Re-Housing', 'Mental Health', 'Substance Use Care'],
-        notes: 'Lead South LA coordinated entry center connecting residents to interim housing and crisis beds.'
-      },
-      {
-        id: 'dolores-mission-shelter',
-        name: 'Guadalupe Homeless Project (Dolores Mission)',
-        region: 'East LA',
-        group: 'Adults',
-        address: '171 S. Gless St, Los Angeles, CA 90033',
-        phone: '(323) 881-0001',
-        hours: 'Evening check-in daily (call for bed availability)',
-        intake: 'Call (323) 881-0001 or visit parish office.',
-        serves: 'Unhoused adult men (including immigrant & Spanish-speaking guests).',
-        offers: ['Overnight Shelter', 'Dinner & Breakfast', 'Showers', 'Bilingual Case Management', 'Housing Support'],
-        notes: 'Welcoming Boyle Heights shelter with bilingual staff and community support.'
-      },
-      {
-        id: 'union-station-pasadena',
-        name: 'Union Station Homeless Services — Adult & Family Centers',
-        region: 'Pasadena / SGV',
-        group: 'Adults',
-        address: '412 S. Raymond Ave, Pasadena, CA 91105',
-        phone: '(626) 240-4550',
-        hours: 'Mon–Fri: 8:00 AM–5:00 PM (Shelters 24/7)',
-        intake: 'Call (626) 240-4550 or walk in to Adult Center for intake.',
-        serves: 'Adults and families in Pasadena and San Gabriel Valley (SPA 3).',
-        offers: ['Adult & Family Bridge Housing', 'Hot Meals', 'Showers & Mail', 'Mental Health', 'Permanent Housing'],
-        notes: "San Gabriel Valley's largest homeless services agency with bridge shelters for adults and families."
-      },
-      {
-        id: 'long-beach-msc',
-        name: 'Long Beach Multi-Service Center & Rescue Mission',
-        region: 'Long Beach',
-        group: 'Access Center',
-        address: '1301 W. 12th St, Long Beach, CA 90813',
-        phone: '(562) 570-4500',
-        hours: 'Mon–Fri: 8:00 AM–4:00 PM (Winter/Bridge Shelters 24/7)',
-        intake: 'Walk-in at Multi-Service Center for Long Beach shelter intake.',
-        serves: 'Single adults, families, veterans, and youth in Long Beach.',
-        offers: ['Emergency Shelter Intake', 'Showers & Laundry', 'Medical Clinic', 'Mail & Storage', 'Housing Navigation'],
-        notes: "City of Long Beach's central walk-in hub for emergency shelter beds and supportive services."
-      }
+      { id: 'midnight-mission-shelter', name: 'The Midnight Mission — Safe Sleep & Shelter', region: 'Downtown / Skid Row', group: 'Adults', lat: 34.0422, lng: -118.2454, address: '601 S. San Pedro St, Los Angeles, CA 90014', phone: '(213) 624-9258', hours: 'Open 24/7 — Walk-ins welcome', intake: 'Walk-in; no ID required. Service animals welcome.', serves: 'Single adults (men & women) and select family spaces.', offers: ['24/7 Emergency Shelter', '3 Hot Meals Daily', '24/7 Showers & Restrooms', 'Recovery Program', 'Housing Navigation'], notes: 'Low-barrier Skid Row shelter offering immediate safe sleep, meals, and crisis support.' },
+      { id: 'union-rescue-shelter', name: 'Union Rescue Mission Shelter', region: 'Downtown / Skid Row', group: 'Women & Families', lat: 34.0434, lng: -118.2446, address: '545 S. San Pedro St, Los Angeles, CA 90013', phone: '(213) 347-6351', hours: 'Open 24/7 (Intake: M–F 8:30 AM–5 PM; After-hours: 213-316-2711)', intake: 'Call to start intake or walk up to front desk.', serves: 'Men, women, and families with children.', offers: ['Emergency Beds', 'Family & Women Floors', '3 Daily Meals', 'Medical & Dental Clinic', 'Childcare & Tutoring'], notes: 'One of the largest shelters in LA with dedicated safe floors for single women and families.' },
+      { id: 'la-mission-shelter', name: 'Los Angeles Mission — Emergency & Recovery Shelter', region: 'Downtown / Skid Row', group: 'Adults', lat: 34.0454, lng: -118.2458, address: '303 E. 5th St, Los Angeles, CA 90013', phone: '(213) 629-1227', hours: 'Open 24/7 (Intake Mon–Fri 8:00 AM–4:30 PM, ext. 347)', intake: 'Call ext. 347 or visit front desk for bed availability.', serves: 'Adult men and women (including Anne Douglas Center for Women).', offers: ['Overnight Shelter', '3 Hot Meals Daily', 'Showers & Clothing', 'Job Training', 'Addiction Recovery'], notes: 'Provides emergency beds, showers, meals, and long-term residential recovery programs.' },
+      { id: 'cardinal-manning', name: 'St. Vincent de Paul — Cardinal Manning Center', region: 'Downtown / Skid Row', group: 'Adults', lat: 34.0462, lng: -118.2468, address: '231 Winston St, Los Angeles, CA 90013', phone: '(213) 229-9971', hours: 'Open 24/7 (Call for bed availability & CES referral)', intake: 'LAHSA / CES referral or call (213) 229-9971.', serves: 'Adult men experiencing homelessness (65-bed interim housing).', offers: ['Interim Housing (65 Beds)', 'Meals', 'Mental Health Support', 'Case Management', 'Permanent Housing Placement'], notes: 'Housing First, harm-reduction transitional shelter in Skid Row.' },
+      { id: 'skid-row-care-campus', name: 'LA County Skid Row Care Campus', region: 'Downtown / Skid Row', group: 'Access Center', lat: 34.0458, lng: -118.2422, address: '442 S. Crocker St, Los Angeles, CA 90013', phone: '(213) 683-3333', hours: 'Daily: 7:00 AM–10:30 PM — No appointment needed', intake: 'Walk-in; no appointment or referral needed.', serves: 'All unhoused adults in Downtown LA / Skid Row.', offers: ['Shelter & Housing Referrals', 'Medical & Mental Health Care', 'Showers & Restrooms', 'Substance Use Support', 'Safe Drop-In Space'], notes: 'LA County Housing for Health flagship walk-in care and shelter connection hub.' },
+      { id: 'dwc-day-center', name: "Downtown Women's Center (Day Shelter & Housing)", region: 'Downtown / Skid Row', group: 'Women & Families', lat: 34.0451, lng: -118.2435, address: '442 S. San Pedro St, Los Angeles, CA 90013', phone: '(213) 680-0600', hours: 'Daily 7:30 AM–3:00 PM (Thu until 12:00 PM)', intake: 'Walk-in for daytime shelter & housing navigation.', serves: 'Single women and gender-diverse individuals.', offers: ['Safe Daytime Shelter', 'Meals & Showers', 'Mail & Phone Access', 'Permanent Supportive Housing', 'Trauma-Informed Care'], notes: "LA's premier women-focused center offering daytime safety and pathways to permanent housing." },
+      { id: 'good-shepherd', name: 'Good Shepherd Center for Homeless Women & Children', region: 'Downtown / Skid Row', group: 'Women & Families', lat: 34.0630, lng: -118.2585, address: '1650 Rockwood St, Los Angeles, CA 90026', phone: '(213) 235-1460', hours: 'Mon–Fri: 8:30 AM–4:30 PM (Call for shelter intake)', intake: 'Call (213) 235-1460 or referral via 2-1-1.', serves: 'Single women and mothers with children.', offers: ['Emergency & Bridge Housing', 'Meals', 'Case Management', 'Job Readiness', 'Child Support'], notes: 'Safe, supportive residential shelter in Echo Park / Westlake for women and children.' },
+      { id: 'covenant-house', name: 'Covenant House California — Hollywood Youth Shelter', region: 'Hollywood', group: 'Youth', lat: 34.0954, lng: -118.3092, address: '1325 N. Western Ave, Hollywood, CA 90027', phone: '(323) 461-3131', hours: 'Open 24/7 (Hotline: 866-268-3683)', intake: '24/7 walk-in or call hotline.', serves: 'Unhoused and runaway youth ages 18–24.', offers: ['24/7 Emergency Youth Shelter', 'Hot Meals', 'Medical & Mental Health', 'Education & Job Prep', 'Transitional Housing'], notes: 'Immediate, safe 24/7 shelter and wraparound services exclusively for young adults.' },
+      { id: 'my-friends-place', name: "My Friend's Place — Youth Resource Center", region: 'Hollywood', group: 'Youth', lat: 34.0982, lng: -118.3168, address: '5850 Hollywood Blvd, Los Angeles, CA 90028', phone: '(323) 908-0011', hours: 'Mon, Tue, Thu, Fri: 10:00 AM–4:30 PM', intake: 'Walk-in drop-in center for youth.', serves: 'Youth ages 12–25 experiencing homelessness.', offers: ['Shelter & Housing Placement', 'Hot Meals', 'Showers & Laundry', 'Health Care', 'Creative Arts & Employment'], notes: 'Low-barrier Hollywood drop-in center connecting youth directly to emergency beds and housing.' },
+      { id: 'lgbt-center-youth', name: 'Los Angeles LGBT Center — Youth Center on Highland', region: 'Hollywood', group: 'Youth', lat: 34.0933, lng: -118.3387, address: '1220 N. Highland Ave, Los Angeles, CA 90038', phone: '(323) 860-2280', hours: 'Daily: 8:30 AM–5:30 PM (Shelter beds 24/7)', intake: 'Walk-in during daytime hours for shelter assessment.', serves: 'LGBTQ+ and allied youth ages 12–24.', offers: ['Emergency & Transitional Beds', '3 Meals/Day', 'Showers & Clothing', 'Mental Health', 'GED & Job Support'], notes: 'Affirming shelter and resource hub for LGBTQ+ youth in Hollywood.' },
+      { id: 'path-metro-villas', name: 'PATH — Making It Home (Interim Housing & Access)', region: 'Hollywood', group: 'Access Center', lat: 34.0762, lng: -118.2935, address: '340 N. Madison Ave, Los Angeles, CA 90004', phone: '(323) 644-2200', hours: 'Mon–Fri: 8:30 AM–5:00 PM', intake: 'Walk-in or call for CES housing & shelter intake.', serves: 'Adults, families, and veterans across Metro LA.', offers: ['Interim Housing Placement', 'Veterans Housing (SSVF)', 'Case Management', 'Street Outreach', 'Benefits Advocacy'], notes: 'Major LA regional hub connecting unhoused neighbors to interim and permanent housing.' },
+      { id: 'the-people-concern-sm', name: 'The People Concern — Access Center & Samoshel', region: 'Westside', group: 'Adults', lat: 34.0220, lng: -118.4945, address: '503 Olympic Blvd, Santa Monica, CA 90401', phone: '(310) 450-4050', hours: 'Access Center: Mon–Fri 8:00 AM–4:00 PM; Shelter 24/7', intake: 'Walk-in at Access Center for shelter & housing intake.', serves: 'Unhoused adults on the Westside.', offers: ['Interim Housing (Samoshel)', 'Showers & Mail', 'Mental Health & Medical', 'Meals', 'Housing Navigation'], notes: 'Primary Westside shelter and coordinated entry hub serving Santa Monica and Venice.' },
+      { id: 'venice-bridge-home', name: 'A Bridge Home — Venice (PATH)', region: 'Westside', group: 'Adults', lat: 33.9922, lng: -118.4728, address: '100 Sunset Ave, Venice, CA 90291', phone: '(323) 644-2200', hours: '24/7 residential bridge housing (via outreach/CES referral)', intake: 'Referral through Westside outreach teams or St. Joseph Center.', serves: 'Unhoused adults and youth in the Venice area (154 beds).', offers: ['24/7 Bridge Housing', '3 Daily Meals', 'Pet-Friendly', 'Storage', 'On-Site Case Management'], notes: 'Low-barrier, pet-friendly bridge housing site steps from Venice Beach.' },
+      { id: 'st-joseph-access', name: 'St. Joseph Center — Westside Access Center', region: 'Westside', group: 'Access Center', lat: 33.9977, lng: -118.4773, address: '204 Hampton Dr, Venice, CA 90291', phone: '(310) 396-6468', hours: 'Mon–Fri: 8:00 AM–5:00 PM', intake: 'Walk-in or call for Westside shelter & family housing intake.', serves: 'Single adults, families, and youth on the Westside.', offers: ['Emergency Shelter Referrals', 'Family Housing Intake', 'Food Pantry & Café', 'Mental Health', 'Job Training'], notes: 'Central Westside CES Access Center for emergency shelter and permanent housing.' },
+      { id: 'la-family-housing', name: 'LA Family Housing — Valley Access Center & Shelter', region: 'San Fernando Valley', group: 'Women & Families', lat: 34.2124, lng: -118.3878, address: '7817 Lankershim Blvd, North Hollywood, CA 91605', phone: '(818) 255-2766', hours: 'Mon–Fri: 8:00 AM–5:00 PM (Shelter 24/7)', intake: 'Walk-in or call (818) 255-2766 for Valley intake.', serves: 'Families and single adults in the San Fernando Valley.', offers: ['Family & Adult Bridge Housing', 'CES Access Center', 'Meals & Showers', 'Health Clinic', 'Permanent Housing'], notes: 'Primary San Fernando Valley homeless services hub and emergency family shelter.' },
+      { id: 'hope-noho-shelter', name: 'Hope the Mission — North Hollywood Bridge Housing', region: 'San Fernando Valley', group: 'Adults', lat: 34.1865, lng: -118.3832, address: '6255 Laurel Canyon Blvd, North Hollywood, CA 91606', phone: '(818) 392-0020', hours: 'Open 24/7 (via Valley outreach / CES referral)', intake: 'Call (818) 392-0020 or connect via LAFH Access Center.', serves: 'Unhoused adult men and women in the Valley.', offers: ['Year-Round Bridge Housing', '3 Daily Meals', 'Showers & Laundry', 'Pet-Friendly', 'Housing Navigation'], notes: 'First year-round bridge housing shelter in the San Fernando Valley with full support services.' },
+      { id: 'hope-tiny-homes-valley', name: 'Hope the Mission — Chandler Tiny Home Village', region: 'San Fernando Valley', group: 'Adults', lat: 34.1684, lng: -118.3788, address: '11471 Chandler Blvd, North Hollywood, CA 91601', phone: '(818) 392-0020', hours: 'Open 24/7 (via CES / outreach referral)', intake: 'Referral via Valley outreach or 2-1-1.', serves: 'Unhoused adults and couples in North Hollywood.', offers: ['Private Pallet Cabins', '3 Meals Daily', 'Pets Welcome', 'Showers & Laundry', 'Case Management'], notes: 'Safe, private lockable tiny-home cabins with 24/7 security and housing navigation.' },
+      { id: '1736-family-crisis', name: '1736 Family Crisis Center — Shelter & Youth Services', region: 'South LA', group: 'Women & Families', lat: 34.0368, lng: -118.3175, address: '2116 Arlington Ave, Los Angeles, CA 90018', phone: '(213) 745-6434', hours: '24/7 Crisis Hotline: (213) 745-6434 / (310) 379-3620', intake: 'Call 24/7 hotline for confidential emergency shelter placement.', serves: 'Domestic violence survivors, families, veterans, and youth.', offers: ['Confidential Emergency Shelter', '24/7 Crisis Hotline', 'Counseling & Legal Aid', 'Veterans Support', 'Job Services'], notes: 'Provides safe emergency shelter for survivors of domestic violence, homeless families, and youth.' },
+      { id: 'hopics-south-la', name: 'HOPICS — South LA CES Access Center', region: 'South LA', group: 'Access Center', lat: 33.9905, lng: -118.2738, address: '5715 S. Broadway, Los Angeles, CA 90037', phone: '(323) 948-0444', hours: 'Mon–Fri: 8:30 AM–5:00 PM', intake: 'Walk-in or call for South LA emergency shelter & motel vouchers.', serves: 'Adults, families, and youth in South Los Angeles (SPA 6).', offers: ['Emergency Shelter Placement', 'Motel Vouchers (Eligible)', 'Rapid Re-Housing', 'Mental Health', 'Substance Use Care'], notes: 'Lead South LA coordinated entry center connecting residents to interim housing and crisis beds.' },
+      { id: 'dolores-mission-shelter', name: 'Guadalupe Homeless Project (Dolores Mission)', region: 'East LA', group: 'Adults', lat: 34.0472, lng: -118.2215, address: '171 S. Gless St, Los Angeles, CA 90033', phone: '(323) 881-0001', hours: 'Evening check-in daily (call for bed availability)', intake: 'Call (323) 881-0001 or visit parish office.', serves: 'Unhoused adult men (including immigrant & Spanish-speaking guests).', offers: ['Overnight Shelter', 'Dinner & Breakfast', 'Showers', 'Bilingual Case Management', 'Housing Support'], notes: 'Welcoming Boyle Heights shelter with bilingual staff and community support.' },
+      { id: 'union-station-pasadena', name: 'Union Station Homeless Services — Adult & Family Centers', region: 'Pasadena / SGV', group: 'Adults', lat: 34.1482, lng: -118.1418, address: '412 S. Raymond Ave, Pasadena, CA 91105', phone: '(626) 240-4550', hours: 'Mon–Fri: 8:00 AM–5:00 PM (Shelters 24/7)', intake: 'Call (626) 240-4550 or walk in to Adult Center for intake.', serves: 'Adults and families in Pasadena and San Gabriel Valley (SPA 3).', offers: ['Adult & Family Bridge Housing', 'Hot Meals', 'Showers & Mail', 'Mental Health', 'Permanent Housing'], notes: "San Gabriel Valley's largest homeless services agency with bridge shelters for adults and families." },
+      { id: 'long-beach-msc', name: 'Long Beach Multi-Service Center & Rescue Mission', region: 'Long Beach', group: 'Access Center', lat: 33.7825, lng: -118.2102, address: '1301 W. 12th St, Long Beach, CA 90813', phone: '(562) 570-4500', hours: 'Mon–Fri: 8:00 AM–4:00 PM (Winter/Bridge Shelters 24/7)', intake: 'Walk-in at Multi-Service Center for Long Beach shelter intake.', serves: 'Single adults, families, veterans, and youth in Long Beach.', offers: ['Emergency Shelter Intake', 'Showers & Laundry', 'Medical Clinic', 'Mail & Storage', 'Housing Navigation'], notes: "City of Long Beach's central walk-in hub for emergency shelter beds and supportive services." }
     ];
 
     const FOOD_PLACES = [
-      {
-        id: 'midnight-mission',
-        name: 'The Midnight Mission',
-        region: 'Downtown / Skid Row',
-        group: 'Full Services',
-        address: '601 S. San Pedro St, Los Angeles, CA 90014',
-        phone: '(213) 624-9258',
-        hours: 'Daily: Breakfast 6:30–7:30 AM, Lunch 11:30 AM–12:30 PM, Dinner 5:00–6:00 PM',
-        serves: 'Open to all; walk-ins welcome, no ID required.',
-        offers: ['3 Hot Meals Daily', 'Showers & Restrooms (24/7)', 'Emergency Shelter', 'Clothing', 'Recovery Support'],
-        notes: "One of LA's largest continuous meal providers on Skid Row, serving over 1,000+ meals daily."
-      },
-      {
-        id: 'union-rescue-mission',
-        name: 'Union Rescue Mission',
-        region: 'Downtown / Skid Row',
-        group: 'Full Services',
-        address: '545 S. San Pedro St, Los Angeles, CA 90013',
-        phone: '(213) 347-6300',
-        hours: 'Daily: Public Lunch 11:30 AM–1:00 PM; 3 meals/day for shelter guests',
-        serves: 'Public lunch open to everyone; men, women & families.',
-        offers: ['Hot Lunch (Public)', '3 Daily Meals (Guests)', 'Showers', 'Medical Clinic', 'Emergency Shelter'],
-        notes: 'Historic Skid Row mission offering hot meals, hygiene, and family-friendly shelter programs.'
-      },
-      {
-        id: 'la-mission',
-        name: 'Los Angeles Mission',
-        region: 'Downtown / Skid Row',
-        group: 'Full Services',
-        address: '303 E. 5th St, Los Angeles, CA 90013',
-        phone: '(213) 629-1227',
-        hours: 'Daily: Breakfast 7:00 AM, Lunch 12:00 PM, Dinner 5:00 PM',
-        serves: 'Open to all unhoused and low-income adults.',
-        offers: ['3 Hot Meals Daily', 'Showers & Toilets', 'Clothing Closet', 'Case Management', 'Chapel & Recovery'],
-        notes: 'Walk-up hot meals served three times a day in the heart of Skid Row.'
-      },
-      {
-        id: 'dwc',
-        name: "Downtown Women's Center (DWC)",
-        region: 'Downtown / Skid Row',
-        group: 'Full Services',
-        address: '442 S. San Pedro St, Los Angeles, CA 90013',
-        phone: '(213) 680-0600',
-        hours: 'Daily 7:30 AM–3:00 PM (Thu until 12:00 PM)',
-        serves: 'Women and gender-diverse individuals experiencing homelessness.',
-        offers: ['Hot Breakfast & Lunch', 'Showers & Laundry', 'Mail & Phone Access', 'Health Clinic', 'Housing Navigation'],
-        notes: 'Safe, welcoming day center exclusively serving women with nutritious meals and supportive care.'
-      },
-      {
-        id: 'st-francis-center',
-        name: 'St. Francis Center',
-        region: 'Downtown / Skid Row',
-        group: 'Hot Meals',
-        address: '1835 S. Hope St, Los Angeles, CA 90015',
-        phone: '(213) 747-5347',
-        hours: 'Tue–Sun: Breakfast 7:30–9:30 AM; Pantry Wed–Sat 10:00 AM–1:00 PM',
-        serves: 'Open to unhoused individuals and low-income families.',
-        offers: ['Hot Breakfast', 'Food Pantry', 'Showers', 'Clothing', 'Case Management'],
-        notes: 'Serves hot sit-down/to-go breakfasts and weekly fresh produce pantry bags.'
-      },
-      {
-        id: 'fred-jordan',
-        name: 'Fred Jordan Missions',
-        region: 'Downtown / Skid Row',
-        group: 'Hot Meals',
-        address: '445 Towne Ave, Los Angeles, CA 90013',
-        phone: '(626) 915-1981',
-        hours: 'Mon–Fri: Food bags & meal outreach (call for daily schedule)',
-        serves: 'Open to all unhoused individuals and families.',
-        offers: ['Hot Meals', 'Food Bags', 'Clothing & Blankets', 'Hygiene Kits'],
-        notes: 'Long-standing Skid Row mission distributing meals, groceries, and seasonal clothing.'
-      },
-      {
-        id: 'hollywood-food-coalition',
-        name: 'Hollywood Food Coalition',
-        region: 'Hollywood',
-        group: 'Hot Meals',
-        address: '5939 Hollywood Blvd, Los Angeles, CA 90028',
-        phone: '(323) 462-2032',
-        hours: 'Nightly Dinner: 6:30–7:30 PM (365 days/year)',
-        serves: 'Open to everyone, no questions asked.',
-        offers: ['Nightly Hot Dinner', 'To-Go Meal Packs', 'Wellness & Resource Navigators', 'Clothing'],
-        notes: 'Serves a hot, nutritious community dinner every single night of the year in Hollywood.'
-      },
-      {
-        id: 'st-thomas-hollywood',
-        name: 'St. Thomas the Apostle Food Pantry',
-        region: 'Hollywood',
-        group: 'Food Pantry',
-        address: '7501 Hollywood Blvd, Los Angeles, CA 90046',
-        phone: '(323) 876-2102',
-        hours: 'Tue & Thu: 9:00 AM–11:30 AM',
-        serves: 'Open to unhoused and low-income neighbors.',
-        offers: ['Groceries & Produce', 'Ready-to-Eat Bags (Unhoused)', 'Bread & Bakery Items'],
-        notes: 'Provides both household grocery bags and no-cook bags for unhoused neighbors.'
-      },
-      {
-        id: 'greater-west-hollywood',
-        name: 'Greater West Hollywood Food Coalition',
-        region: 'Hollywood',
-        group: 'Hot Meals',
-        address: 'Sycamore Ave & Romaine St, Los Angeles, CA 90038',
-        phone: '(323) 462-2032',
-        hours: 'Daily Dinner: 6:15–7:15 PM',
-        serves: 'Open to all; walk-up truck service.',
-        offers: ['Hot Dinner', 'Fresh Fruit & Water', 'Socks & Hygiene'],
-        notes: 'Mobile food truck serving hot meals every evening in the Hollywood/West Hollywood corridor.'
-      },
-      {
-        id: 'st-joseph-venice',
-        name: 'St. Joseph Center — Bread & Roses Café & Pantry',
-        region: 'Westside',
-        group: 'Full Services',
-        address: '204 Hampton Dr, Venice, CA 90291',
-        phone: '(310) 396-6468',
-        hours: 'Pantry: Mon–Thu 10:00 AM–3:00 PM; Café: Mon–Fri (referral/walk-in)',
-        serves: 'Unhoused adults and low-income Westside families.',
-        offers: ['Hot Meals (Bread & Roses Café)', 'Pre-Packed Groceries', 'No-Cook Unhoused Bags', 'Housing Navigation'],
-        notes: 'Flagship Westside food pantry and hot meal café serving Venice and Santa Monica.'
-      },
-      {
-        id: 'nourish-la',
-        name: 'Nourish LA Community Pantry',
-        region: 'Westside',
-        group: 'Food Pantry',
-        address: '3200 Sawtelle Blvd, Los Angeles, CA 90066',
-        phone: '(323) 360-7210',
-        hours: 'Sundays: 1:00–2:30 PM',
-        serves: 'Open to all; no ID or income proof required.',
-        offers: ['Fresh Produce', 'Prepared Meals', 'Dry Goods & Snacks'],
-        notes: 'Community-led food rescue distribution offering fresh groceries and ready-to-eat items.'
-      },
-      {
-        id: 'salvation-army-sm',
-        name: 'Salvation Army Santa Monica',
-        region: 'Westside',
-        group: 'Hot Meals',
-        address: '1533 4th St, Santa Monica, CA 90401',
-        phone: '(310) 451-1358',
-        hours: 'Mon–Fri: Lunch 11:30 AM–12:30 PM; Pantry Tue & Thu 9:30–11:30 AM',
-        serves: 'Open to unhoused individuals and Westside residents.',
-        offers: ['Hot Lunch', 'Food Pantry', 'Hygiene Kits', 'Emergency Assistance'],
-        notes: 'Central Santa Monica location near transit providing weekday hot lunches and pantry bags.'
-      },
-      {
-        id: 'westside-food-bank',
-        name: 'Westside Food Bank (Partner Hub)',
-        region: 'Westside',
-        group: 'Food Pantry',
-        address: '1710 22nd St, Santa Monica, CA 90404',
-        phone: '(310) 828-6016',
-        hours: 'Mon–Fri: 7:00 AM–3:00 PM (call for nearest active pantry)',
-        serves: 'Connects individuals to 60+ Westside partner pantries.',
-        offers: ['Partner Pantry Referrals', 'Fresh Produce Network', 'Emergency Food Info'],
-        notes: 'Main Westside food distribution hub; call to find the closest open pantry today.'
-      },
-      {
-        id: 'hope-the-mission-valley',
-        name: 'Hope the Mission — Pacoima / Valley Pantry',
-        region: 'San Fernando Valley',
-        group: 'Full Services',
-        address: '12560 Van Nuys Blvd, Pacoima, CA 91331',
-        phone: '(818) 392-0020',
-        hours: 'Mon–Fri: 9:00 AM–4:00 PM (Hot meals & pantry)',
-        serves: 'Open to unhoused individuals and families in the Valley.',
-        offers: ['Hot Meals', 'Food Pantry', 'Showers', 'Shelter Referrals'],
-        notes: 'Major San Fernando Valley homeless services provider with daily food and shelter navigation.'
-      },
-      {
-        id: 'north-hollywood-interfaith',
-        name: 'North Hollywood Interfaith Food Pantry',
-        region: 'San Fernando Valley',
-        group: 'Food Pantry',
-        address: '4390 Colfax Ave, Studio City, CA 91604',
-        phone: '(818) 760-3575',
-        hours: 'Mon & Fri: 7:30–11:00 AM',
-        serves: 'Open to all in need; unhoused bags available.',
-        offers: ['Fresh Groceries', 'No-Cook Unhoused Packs', 'Bread & Dairy'],
-        notes: 'Long-running Valley pantry offering both family grocery boxes and ready-to-eat packs.'
-      },
-      {
-        id: 'sova-valley',
-        name: 'SOVA Community Food & Resource Program',
-        region: 'San Fernando Valley',
-        group: 'Food Pantry',
-        address: '16439 Vanowen St, Van Nuys, CA 91406',
-        phone: '(818) 988-7682',
-        hours: 'Mon–Thu: 10:00 AM–1:30 PM, Sun: 9:00 AM–12:00 PM',
-        serves: 'Open to all; free client-choice pantry.',
-        offers: ['Client-Choice Groceries', 'Fresh Produce', 'Toiletries', 'Benefits Enrollment'],
-        notes: 'Grocery-store-style pantry run by Jewish Family Service LA; serves everyone regardless of background.'
-      },
-      {
-        id: 'la-food-bank',
-        name: 'Los Angeles Regional Food Bank',
-        region: 'South LA',
-        group: 'Food Pantry',
-        address: '1734 E. 41st St, Los Angeles, CA 90058',
-        phone: '(323) 234-3030',
-        hours: 'Mon–Fri: 8:00 AM–4:30 PM (call for mobile & partner sites)',
-        serves: 'Countywide network serving 600+ partner pantries.',
-        offers: ['Mobile Food Pantry Schedule', 'Senior Food Boxes', 'CalFresh Assistance'],
-        notes: 'Central LA County food bank; call or visit to locate the nearest active distribution site.'
-      },
-      {
-        id: 'world-harvest',
-        name: 'World Harvest Food Bank',
-        region: 'South LA',
-        group: 'Food Pantry',
-        address: '3100 Venice Blvd, Los Angeles, CA 90019',
-        phone: '(213) 746-2227',
-        hours: 'Mon–Sat: 8:00 AM–4:00 PM',
-        serves: 'Open to all (free volunteer-exchange or low-cost cart).',
-        offers: ['Fresh Produce', 'Bakery & Dry Goods', 'Prepared Items'],
-        notes: 'Large community food bank in Mid-City / South LA open six days a week.'
-      },
-      {
-        id: 'st-cecilia-south-la',
-        name: 'St. Cecilia Food Pantry & Outreach',
-        region: 'South LA',
-        group: 'Food Pantry',
-        address: '4230 S. Normandie Ave, Los Angeles, CA 90037',
-        phone: '(323) 294-6628',
-        hours: 'Wed & Sat: 8:30–11:00 AM',
-        serves: 'Open to South LA residents and unhoused neighbors.',
-        offers: ['Fresh Produce', 'Canned & Dry Goods', 'Ready-to-Eat Snacks'],
-        notes: 'Neighborhood pantry serving South LA with regular twice-weekly distributions.'
-      },
-      {
-        id: 'dolores-mission',
-        name: 'Dolores Mission — Guadalupe Homeless Project',
-        region: 'East LA',
-        group: 'Full Services',
-        address: '171 S. Gless St, Los Angeles, CA 90033',
-        phone: '(323) 881-0001',
-        hours: 'Daily: Breakfast & Dinner for guests; Community pantry Thu 9:00 AM',
-        serves: 'Unhoused men & Boyle Heights community members.',
-        offers: ['Hot Meals', 'Food Pantry', 'Overnight Shelter', 'Case Management'],
-        notes: 'Boyle Heights parish providing meals, pantry bags, and compassionate shelter.'
-      },
-      {
-        id: 'ymca-east-la',
-        name: 'Weingart East LA YMCA Food Distribution',
-        region: 'East LA',
-        group: 'Food Pantry',
-        address: '2900 Whittier Blvd, Los Angeles, CA 90023',
-        phone: '(323) 260-7005',
-        hours: 'Wednesdays: 10:00 AM–12:00 PM (while supplies last)',
-        serves: 'Open to all; walk-up and drive-thru.',
-        offers: ['Fresh Produce Boxes', 'Dry Groceries', 'Community Resources'],
-        notes: 'Weekly community food distribution in Boyle Heights / East LA.'
-      },
-      {
-        id: 'friends-in-deed',
-        name: "Friends In Deed — Food Pantry & Women's Room",
-        region: 'Pasadena / SGV',
-        group: 'Full Services',
-        address: '444 E. Washington Blvd, Pasadena, CA 91104',
-        phone: '(626) 797-2402',
-        hours: "Pantry: Tue–Wed 10 AM–3 PM, Thu 10 AM–1 PM; Women's Room Mon–Thu 9 AM–4 PM",
-        serves: 'Open to unhoused adults and Pasadena/SGV residents.',
-        offers: ['Food Pantry', "Hot Meals (Women's Room)", 'Showers & Laundry', 'Street Outreach'],
-        notes: "Primary Pasadena interfaith hub for food assistance and daytime women's shelter."
-      },
-      {
-        id: 'foothill-unity',
-        name: 'Foothill Unity Center',
-        region: 'Pasadena / SGV',
-        group: 'Food Pantry',
-        address: '191 N. Oak Ave, Pasadena, CA 91107',
-        phone: '(626) 584-7420',
-        hours: 'Mon, Wed, Fri: 9:00–11:30 AM (Distribution)',
-        serves: 'Low-income and unhoused individuals in Pasadena/SGV.',
-        offers: ['Groceries & Produce', 'Unhoused No-Cook Packs', 'Health & Housing Referrals'],
-        notes: 'Major San Gabriel Valley food pantry with dedicated no-cook bags for unhoused guests.'
-      },
-      {
-        id: 'long-beach-rescue',
-        name: 'Long Beach Rescue Mission',
-        region: 'Long Beach',
-        group: 'Full Services',
-        address: '1335 Pacific Ave, Long Beach, CA 90813',
-        phone: '(562) 591-1292',
-        hours: 'Daily: Dinner 5:00 PM (Public); 3 meals/day for shelter residents',
-        serves: 'Open to all unhoused men, women, and families.',
-        offers: ['Hot Meals', 'Emergency Shelter', 'Showers & Clothing', 'Recovery Programs'],
-        notes: 'Key Long Beach rescue mission offering nightly public dinners and emergency beds.'
-      }
+      { id: 'midnight-mission', name: 'The Midnight Mission', region: 'Downtown / Skid Row', group: 'Full Services', lat: 34.0422, lng: -118.2454, address: '601 S. San Pedro St, Los Angeles, CA 90014', phone: '(213) 624-9258', hours: 'Daily: Breakfast 6:30–7:30 AM, Lunch 11:30 AM–12:30 PM, Dinner 5:00–6:00 PM', serves: 'Open to all; walk-ins welcome, no ID required.', offers: ['3 Hot Meals Daily', 'Showers & Restrooms (24/7)', 'Emergency Shelter', 'Clothing', 'Recovery Support'], notes: "One of LA's largest continuous meal providers on Skid Row, serving over 1,000+ meals daily." },
+      { id: 'union-rescue-mission', name: 'Union Rescue Mission', region: 'Downtown / Skid Row', group: 'Full Services', lat: 34.0434, lng: -118.2446, address: '545 S. San Pedro St, Los Angeles, CA 90013', phone: '(213) 347-6300', hours: 'Daily: Public Lunch 11:30 AM–1:00 PM; 3 meals/day for shelter guests', serves: 'Public lunch open to everyone; men, women & families.', offers: ['Hot Lunch (Public)', '3 Daily Meals (Guests)', 'Showers', 'Medical Clinic', 'Emergency Shelter'], notes: 'Historic Skid Row mission offering hot meals, hygiene, and family-friendly shelter programs.' },
+      { id: 'la-mission', name: 'Los Angeles Mission', region: 'Downtown / Skid Row', group: 'Full Services', lat: 34.0454, lng: -118.2458, address: '303 E. 5th St, Los Angeles, CA 90013', phone: '(213) 629-1227', hours: 'Daily: Breakfast 7:00 AM, Lunch 12:00 PM, Dinner 5:00 PM', serves: 'Open to all unhoused and low-income adults.', offers: ['3 Hot Meals Daily', 'Showers & Toilets', 'Clothing Closet', 'Case Management', 'Chapel & Recovery'], notes: 'Walk-up hot meals served three times a day in the heart of Skid Row.' },
+      { id: 'dwc', name: "Downtown Women's Center (DWC)", region: 'Downtown / Skid Row', group: 'Full Services', lat: 34.0451, lng: -118.2435, address: '442 S. San Pedro St, Los Angeles, CA 90013', phone: '(213) 680-0600', hours: 'Daily 7:30 AM–3:00 PM (Thu until 12:00 PM)', serves: 'Women and gender-diverse individuals experiencing homelessness.', offers: ['Hot Breakfast & Lunch', 'Showers & Laundry', 'Mail & Phone Access', 'Health Clinic', 'Housing Navigation'], notes: 'Safe, welcoming day center exclusively serving women with nutritious meals and supportive care.' },
+      { id: 'st-francis-center', name: 'St. Francis Center', region: 'Downtown / Skid Row', group: 'Hot Meals', lat: 34.0355, lng: -118.2680, address: '1835 S. Hope St, Los Angeles, CA 90015', phone: '(213) 747-5347', hours: 'Tue–Sun: Breakfast 7:30–9:30 AM; Pantry Wed–Sat 10:00 AM–1:00 PM', serves: 'Open to unhoused individuals and low-income families.', offers: ['Hot Breakfast', 'Food Pantry', 'Showers', 'Clothing', 'Case Management'], notes: 'Serves hot sit-down/to-go breakfasts and weekly fresh produce pantry bags.' },
+      { id: 'fred-jordan', name: 'Fred Jordan Missions', region: 'Downtown / Skid Row', group: 'Hot Meals', lat: 34.0439, lng: -118.2442, address: '445 Towne Ave, Los Angeles, CA 90013', phone: '(626) 915-1981', hours: 'Mon–Fri: Food bags & meal outreach (call for daily schedule)', serves: 'Open to all unhoused individuals and families.', offers: ['Hot Meals', 'Food Bags', 'Clothing & Blankets', 'Hygiene Kits'], notes: 'Long-standing Skid Row mission distributing meals, groceries, and seasonal clothing.' },
+      { id: 'hollywood-food-coalition', name: 'Hollywood Food Coalition', region: 'Hollywood', group: 'Hot Meals', lat: 34.0980, lng: -118.3195, address: '5939 Hollywood Blvd, Los Angeles, CA 90028', phone: '(323) 462-2032', hours: 'Nightly Dinner: 6:30–7:30 PM (365 days/year)', serves: 'Open to everyone, no questions asked.', offers: ['Nightly Hot Dinner', 'To-Go Meal Packs', 'Wellness & Resource Navigators', 'Clothing'], notes: 'Serves a hot, nutritious community dinner every single night of the year in Hollywood.' },
+      { id: 'st-thomas-hollywood', name: 'St. Thomas the Apostle Food Pantry', region: 'Hollywood', group: 'Food Pantry', lat: 34.1016, lng: -118.3532, address: '7501 Hollywood Blvd, Los Angeles, CA 90046', phone: '(323) 876-2102', hours: 'Tue & Thu: 9:00 AM–11:30 AM', serves: 'Open to unhoused and low-income neighbors.', offers: ['Groceries & Produce', 'Ready-to-Eat Bags (Unhoused)', 'Bread & Bakery Items'], notes: 'Provides both household grocery bags and no-cook bags for unhoused neighbors.' },
+      { id: 'greater-west-hollywood', name: 'Greater West Hollywood Food Coalition', region: 'Hollywood', group: 'Hot Meals', lat: 34.0890, lng: -118.3440, address: 'Sycamore Ave & Romaine St, Los Angeles, CA 90038', phone: '(323) 462-2032', hours: 'Daily Dinner: 6:15–7:15 PM', serves: 'Open to all; walk-up truck service.', offers: ['Hot Dinner', 'Fresh Fruit & Water', 'Socks & Hygiene'], notes: 'Mobile food truck serving hot meals every evening in the Hollywood/West Hollywood corridor.' },
+      { id: 'st-joseph-venice', name: 'St. Joseph Center — Bread & Roses Café & Pantry', region: 'Westside', group: 'Full Services', lat: 33.9977, lng: -118.4773, address: '204 Hampton Dr, Venice, CA 90291', phone: '(310) 396-6468', hours: 'Pantry: Mon–Thu 10:00 AM–3:00 PM; Café: Mon–Fri (referral/walk-in)', serves: 'Unhoused adults and low-income Westside families.', offers: ['Hot Meals (Bread & Roses Café)', 'Pre-Packed Groceries', 'No-Cook Unhoused Bags', 'Housing Navigation'], notes: 'Flagship Westside food pantry and hot meal café serving Venice and Santa Monica.' },
+      { id: 'nourish-la', name: 'Nourish LA Community Pantry', region: 'Westside', group: 'Food Pantry', lat: 34.0170, lng: -118.4315, address: '3200 Sawtelle Blvd, Los Angeles, CA 90066', phone: '(323) 360-7210', hours: 'Sundays: 1:00–2:30 PM', serves: 'Open to all; no ID or income proof required.', offers: ['Fresh Produce', 'Prepared Meals', 'Dry Goods & Snacks'], notes: 'Community-led food rescue distribution offering fresh groceries and ready-to-eat items.' },
+      { id: 'salvation-army-sm', name: 'Salvation Army Santa Monica', region: 'Westside', group: 'Hot Meals', lat: 34.0155, lng: -118.4930, address: '1533 4th St, Santa Monica, CA 90401', phone: '(310) 451-1358', hours: 'Mon–Fri: Lunch 11:30 AM–12:30 PM; Pantry Tue & Thu 9:30–11:30 AM', serves: 'Open to unhoused individuals and Westside residents.', offers: ['Hot Lunch', 'Food Pantry', 'Hygiene Kits', 'Emergency Assistance'], notes: 'Central Santa Monica location near transit providing weekday hot lunches and pantry bags.' },
+      { id: 'westside-food-bank', name: 'Westside Food Bank (Partner Hub)', region: 'Westside', group: 'Food Pantry', lat: 34.0273, lng: -118.4748, address: '1710 22nd St, Santa Monica, CA 90404', phone: '(310) 828-6016', hours: 'Mon–Fri: 7:00 AM–3:00 PM (call for nearest active pantry)', serves: 'Connects individuals to 60+ Westside partner pantries.', offers: ['Partner Pantry Referrals', 'Fresh Produce Network', 'Emergency Food Info'], notes: 'Main Westside food distribution hub; call to find the closest open pantry today.' },
+      { id: 'hope-the-mission-valley', name: 'Hope the Mission — Pacoima / Valley Pantry', region: 'San Fernando Valley', group: 'Full Services', lat: 34.2640, lng: -118.4270, address: '12560 Van Nuys Blvd, Pacoima, CA 91331', phone: '(818) 392-0020', hours: 'Mon–Fri: 9:00 AM–4:00 PM (Hot meals & pantry)', serves: 'Open to unhoused individuals and families in the Valley.', offers: ['Hot Meals', 'Food Pantry', 'Showers', 'Shelter Referrals'], notes: 'Major San Fernando Valley homeless services provider with daily food and shelter navigation.' },
+      { id: 'north-hollywood-interfaith', name: 'North Hollywood Interfaith Food Pantry', region: 'San Fernando Valley', group: 'Food Pantry', lat: 34.1520, lng: -118.3705, address: '4390 Colfax Ave, Studio City, CA 91604', phone: '(818) 760-3575', hours: 'Mon & Fri: 7:30–11:00 AM', serves: 'Open to all in need; unhoused bags available.', offers: ['Fresh Groceries', 'No-Cook Unhoused Packs', 'Bread & Dairy'], notes: 'Long-running Valley pantry offering both family grocery boxes and ready-to-eat packs.' },
+      { id: 'sova-valley', name: 'SOVA Community Food & Resource Program', region: 'San Fernando Valley', group: 'Food Pantry', lat: 34.1848, lng: -118.4487, address: '16439 Vanowen St, Van Nuys, CA 91406', phone: '(818) 988-7682', hours: 'Mon–Thu: 10:00 AM–1:30 PM, Sun: 9:00 AM–12:00 PM', serves: 'Open to all; free client-choice pantry.', offers: ['Client-Choice Groceries', 'Fresh Produce', 'Toiletries', 'Benefits Enrollment'], notes: 'Grocery-store-style pantry run by Jewish Family Service LA; serves everyone regardless of background.' },
+      { id: 'la-food-bank', name: 'Los Angeles Regional Food Bank', region: 'South LA', group: 'Food Pantry', lat: 34.0056, lng: -118.2398, address: '1734 E. 41st St, Los Angeles, CA 90058', phone: '(323) 234-3030', hours: 'Mon–Fri: 8:00 AM–4:30 PM (call for mobile & partner sites)', serves: 'Countywide network serving 600+ partner pantries.', offers: ['Mobile Food Pantry Schedule', 'Senior Food Boxes', 'CalFresh Assistance'], notes: 'Central LA County food bank; call or visit to locate the nearest active distribution site.' },
+      { id: 'world-harvest', name: 'World Harvest Food Bank', region: 'South LA', group: 'Food Pantry', lat: 34.0410, lng: -118.3130, address: '3100 Venice Blvd, Los Angeles, CA 90019', phone: '(213) 746-2227', hours: 'Mon–Sat: 8:00 AM–4:00 PM', serves: 'Open to all (free volunteer-exchange or low-cost cart).', offers: ['Fresh Produce', 'Bakery & Dry Goods', 'Prepared Items'], notes: 'Large community food bank in Mid-City / South LA open six days a week.' },
+      { id: 'st-cecilia-south-la', name: 'St. Cecilia Food Pantry & Outreach', region: 'South LA', group: 'Food Pantry', lat: 34.0068, lng: -118.3090, address: '4230 S. Normandie Ave, Los Angeles, CA 90037', phone: '(323) 294-6628', hours: 'Wed & Sat: 8:30–11:00 AM', serves: 'Open to South LA residents and unhoused neighbors.', offers: ['Fresh Produce', 'Canned & Dry Goods', 'Ready-to-Eat Snacks'], notes: 'Neighborhood pantry serving South LA with regular twice-weekly distributions.' },
+      { id: 'dolores-mission', name: 'Dolores Mission — Guadalupe Homeless Project', region: 'East LA', group: 'Full Services', lat: 34.0472, lng: -118.2215, address: '171 S. Gless St, Los Angeles, CA 90033', phone: '(323) 881-0001', hours: 'Daily: Breakfast & Dinner for guests; Community pantry Thu 9:00 AM', serves: 'Unhoused men & Boyle Heights community members.', offers: ['Hot Meals', 'Food Pantry', 'Overnight Shelter', 'Case Management'], notes: 'Boyle Heights parish providing meals, pantry bags, and compassionate shelter.' },
+      { id: 'ymca-east-la', name: 'Weingart East LA YMCA Food Distribution', region: 'East LA', group: 'Food Pantry', lat: 34.0420, lng: -118.2100, address: '2900 Whittier Blvd, Los Angeles, CA 90023', phone: '(323) 260-7005', hours: 'Wednesdays: 10:00 AM–12:00 PM (while supplies last)', serves: 'Open to all; walk-up and drive-thru.', offers: ['Fresh Produce Boxes', 'Dry Groceries', 'Community Resources'], notes: 'Weekly community food distribution in Boyle Heights / East LA.' },
+      { id: 'friends-in-deed', name: "Friends In Deed — Food Pantry & Women's Room", region: 'Pasadena / SGV', group: 'Full Services', lat: 34.1528, lng: -118.1415, address: '444 E. Washington Blvd, Pasadena, CA 91104', phone: '(626) 797-2402', hours: "Pantry: Tue–Wed 10 AM–3 PM, Thu 10 AM–1 PM; Women's Room Mon–Thu 9 AM–4 PM", serves: 'Open to unhoused adults and Pasadena/SGV residents.', offers: ['Food Pantry', "Hot Meals (Women's Room)", 'Showers & Laundry', 'Street Outreach'], notes: "Primary Pasadena interfaith hub for food assistance and daytime women's shelter." },
+      { id: 'foothill-unity', name: 'Foothill Unity Center', region: 'Pasadena / SGV', group: 'Food Pantry', lat: 34.1490, lng: -118.1055, address: '191 N. Oak Ave, Pasadena, CA 91107', phone: '(626) 584-7420', hours: 'Mon, Wed, Fri: 9:00–11:30 AM (Distribution)', serves: 'Low-income and unhoused individuals in Pasadena/SGV.', offers: ['Groceries & Produce', 'Unhoused No-Cook Packs', 'Health & Housing Referrals'], notes: 'Major San Gabriel Valley food pantry with dedicated no-cook bags for unhoused guests.' },
+      { id: 'long-beach-rescue', name: 'Long Beach Rescue Mission', region: 'Long Beach', group: 'Full Services', lat: 33.7826, lng: -118.1937, address: '1335 Pacific Ave, Long Beach, CA 90813', phone: '(562) 591-1292', hours: 'Daily: Dinner 5:00 PM (Public); 3 meals/day for shelter residents', serves: 'Open to all unhoused men, women, and families.', offers: ['Hot Meals', 'Emergency Shelter', 'Showers & Clothing', 'Recovery Programs'], notes: 'Key Long Beach rescue mission offering nightly public dinners and emergency beds.' }
     ];
 
-    let state = {
-      tab: 'shelters',
-      region: 'all',
-      subFilter: 'all',
-      search: '',
-      selectedId: 'midnight-mission-shelter',
-      mapType: 'm'
-    };
+    let state = { tab: 'shelters', region: 'all', subFilter: 'all', search: '', selectedId: null, mapType: 'street' };
 
-    const gmapFrame = document.getElementById('gmap-frame');
     const mapStatus = document.getElementById('map-status');
-    const openGmapsExt = document.getElementById('open-gmaps-ext');
     const listContainer = document.getElementById('list-container');
     const listSummary = document.getElementById('list-summary');
     const detailCard = document.getElementById('detail-card');
@@ -772,16 +242,22 @@
     const tabShelters = document.getElementById('tab-shelters');
     const tabFood = document.getElementById('tab-food');
 
-    function currentData() {
-      return state.tab === 'shelters' ? SHELTERS : FOOD_PLACES;
-    }
+    // Initialize Leaflet Map
+    const map = L.map('map', { zoomControl: true }).setView([34.0522, -118.2437], 11);
+    const streetLayer = L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+      attribution: '&copy; OpenStreetMap &copy; CARTO',
+      maxZoom: 19
+    }).addTo(map);
+    const satLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+      attribution: 'Tiles &copy; Esri',
+      maxZoom: 19
+    });
+    const markersLayer = L.layerGroup().addTo(map);
 
-    function currentFilters() {
-      return state.tab === 'shelters' ? SHELTER_FILTERS : FOOD_FILTERS;
-    }
-
+    function currentData() { return state.tab === 'shelters' ? SHELTERS : FOOD_PLACES; }
+    function currentFilters() { return state.tab === 'shelters' ? SHELTER_FILTERS : FOOD_FILTERS; }
     function dotTone(group) {
-      const map = {
+      const mapColors = {
         'Adults': '#303234',
         'Women & Families': '#535758',
         'Youth': '#6D7373',
@@ -790,13 +266,7 @@
         'Food Pantry': '#535758',
         'Full Services': '#6D7373'
       };
-      return map[group] || '#3E4142';
-    }
-
-    function updateGoogleMap(query, zoom, label) {
-      gmapFrame.src = `https://maps.google.com/maps?q=${encodeURIComponent(query)}&t=${state.mapType}&z=${zoom}&output=embed`;
-      mapStatus.textContent = label;
-      openGmapsExt.href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
+      return mapColors[group] || '#3E4142';
     }
 
     function getFiltered() {
@@ -810,6 +280,34 @@
         }
         return true;
       });
+    }
+
+    function renderMarkers(items, fitBounds = false) {
+      markersLayer.clearLayers();
+      const bounds = [];
+      items.forEach(item => {
+        const isSelected = state.selectedId === item.id;
+        const marker = L.circleMarker([item.lat, item.lng], {
+          radius: isSelected ? 10 : 7,
+          fillColor: dotTone(item.group),
+          color: isSelected ? '#ffffff' : '#F0F3F3',
+          weight: isSelected ? 3 : 2,
+          opacity: 1,
+          fillOpacity: 0.92
+        });
+        marker.bindTooltip(`<div class="text-xs font-semibold">${item.name}</div><div class="text-[11px] opacity-75">${item.group} · ${item.region}</div>`, { direction: 'top', offset: [0, -6] });
+        marker.on('click', () => selectItem(item.id, false));
+        marker.addTo(markersLayer);
+        bounds.push([item.lat, item.lng]);
+      });
+
+      if (fitBounds && bounds.length > 0) {
+        map.fitBounds(bounds, { padding: [40, 40], maxZoom: 14 });
+      }
+      const noun = state.tab === 'shelters' ? 'shelters' : 'food locations';
+      mapStatus.textContent = state.selectedId
+        ? `Pinned: ${currentData().find(x => x.id === state.selectedId)?.name || ''}`
+        : `Showing ${items.length} ${noun} on map`;
     }
 
     function renderTabs() {
@@ -831,36 +329,21 @@
       subEl.innerHTML = currentFilters().map(f => {
         const active = state.subFilter === f.id;
         return `<button data-sub="${f.id}" class="px-2.5 py-1.5 rounded-md text-xs font-medium border transition"
-          style="${active
-            ? 'background: var(--glass-800); color: var(--glass-50); border-color: var(--glass-800);'
-            : 'background: var(--glass-50); color: var(--glass-700); border-color: var(--glass-300);'
-          }">${f.label}</button>`;
+          style="${active ? 'background: var(--glass-800); color: var(--glass-50); border-color: var(--glass-800);' : 'background: var(--glass-50); color: var(--glass-700); border-color: var(--glass-300);'}">${f.label}</button>`;
       }).join('');
-      subEl.querySelectorAll('button').forEach(btn => {
-        btn.addEventListener('click', () => {
-          state.subFilter = btn.dataset.sub;
-          renderAll(false);
-        });
-      });
+      subEl.querySelectorAll('button').forEach(btn => btn.addEventListener('click', () => { state.subFilter = btn.dataset.sub; renderAll(true); }));
 
       const regEl = document.getElementById('region-pills');
       regEl.innerHTML = REGIONS.map(r => {
         const active = state.region === r.id;
         return `<button data-reg="${r.id}" class="px-2.5 py-1 rounded-full text-xs font-medium border transition"
-          style="${active
-            ? 'background: var(--glass-800); color: var(--glass-50); border-color: var(--glass-800);'
-            : 'background: var(--glass-50); color: var(--glass-700); border-color: var(--glass-300);'
-          }">${r.label}</button>`;
+          style="${active ? 'background: var(--glass-800); color: var(--glass-50); border-color: var(--glass-800);' : 'background: var(--glass-50); color: var(--glass-700); border-color: var(--glass-300);'}">${r.label}</button>`;
       }).join('');
-      regEl.querySelectorAll('button').forEach(btn => {
-        btn.addEventListener('click', () => {
-          state.region = btn.dataset.reg;
-          state.selectedId = null;
-          const rObj = REGIONS.find(x => x.id === state.region);
-          updateGoogleMap(rObj.query, rObj.zoom, `Area: ${rObj.label}`);
-          renderAll(false);
-        });
-      });
+      regEl.querySelectorAll('button').forEach(btn => btn.addEventListener('click', () => {
+        state.region = btn.dataset.reg;
+        state.selectedId = null;
+        renderAll(true);
+      }));
     }
 
     function renderList(items) {
@@ -874,10 +357,7 @@
         const active = state.selectedId === item.id;
         return `
           <button data-id="${item.id}" class="w-full text-left p-3 rounded-lg border transition"
-            style="${active
-              ? 'background: #ffffff; border-color: var(--glass-800); box-shadow: 0 2px 8px rgba(48,50,52,0.08);'
-              : 'background: var(--glass-50); border-color: var(--glass-300);'
-            }">
+            style="${active ? 'background: #ffffff; border-color: var(--glass-800); box-shadow: 0 2px 8px rgba(48,50,52,0.08);' : 'background: var(--glass-50); border-color: var(--glass-300);'}">
             <div class="flex items-start justify-between gap-2">
               <div class="font-semibold text-xs leading-snug" style="color: var(--glass-900);">${item.name}</div>
               <span class="w-2.5 h-2.5 rounded-full shrink-0 mt-1" style="background:${dotTone(item.group)}"></span>
@@ -892,7 +372,7 @@
 
       listContainer.querySelectorAll('button[data-id]').forEach(btn => {
         btn.addEventListener('click', () => {
-          selectItem(btn.dataset.id);
+          selectItem(btn.dataset.id, true);
           if (window.innerWidth < 768) showMobilePane('map');
         });
       });
@@ -932,7 +412,7 @@
 
         <div class="flex items-center gap-2 pt-2 border-t" style="border-color: var(--glass-300);">
           <a href="${dirsUrl}" target="_blank" rel="noopener" class="flex-1 text-center py-2 px-3 rounded-md text-xs font-semibold transition hover:opacity-90" style="background: var(--glass-900); color: var(--glass-50);">
-            🧭 Get Directions
+            🧭 Get Directions (Google Maps)
           </a>
           <a href="tel:${item.phone.replace(/[^0-9]/g,'')}" class="py-2 px-3 rounded-md border text-xs font-semibold transition hover:opacity-80" style="background: var(--glass-50); border-color: var(--glass-400); color: var(--glass-900);">
             📞 Call
@@ -946,11 +426,11 @@
       });
     }
 
-    function selectItem(id) {
+    function selectItem(id, panTo = true) {
       state.selectedId = id;
       const item = currentData().find(x => x.id === id);
-      if (item) {
-        updateGoogleMap(`${item.name}, ${item.address}`, 16, `Pinned: ${item.name}`);
+      if (item && panTo) {
+        map.setView([item.lat, item.lng], Math.max(map.getZoom(), 14), { animate: true });
       }
       renderAll(false);
     }
@@ -961,51 +441,53 @@
       state.region = 'all';
       state.subFilter = 'all';
       state.search = '';
+      state.selectedId = null;
       searchInput.value = '';
-      const first = currentData()[0];
-      state.selectedId = first ? first.id : null;
       renderAll(true);
     }
 
-    function renderAll(syncMap = true) {
+    function renderAll(fitBounds = false) {
       renderTabs();
       renderFilters();
       const items = getFiltered();
+      renderMarkers(items, fitBounds);
       renderList(items);
       renderDetail();
-      if (syncMap && state.selectedId) {
-        const item = currentData().find(x => x.id === state.selectedId);
-        if (item) updateGoogleMap(`${item.name}, ${item.address}`, 16, `Pinned: ${item.name}`);
-      }
     }
 
     tabShelters.addEventListener('click', () => switchTab('shelters'));
     tabFood.addEventListener('click', () => switchTab('food'));
 
+    document.getElementById('fit-all-btn').addEventListener('click', () => {
+      state.selectedId = null;
+      renderAll(true);
+    });
+
     const btnRoad = document.getElementById('map-type-road');
     const btnSat = document.getElementById('map-type-sat');
     function setMapType(t) {
       state.mapType = t;
-      btnRoad.style.background = t === 'm' ? 'var(--glass-800)' : 'var(--glass-50)';
-      btnRoad.style.color = t === 'm' ? 'var(--glass-50)' : 'var(--glass-700)';
-      btnRoad.style.borderColor = t === 'm' ? 'var(--glass-800)' : 'var(--glass-400)';
-      btnSat.style.background = t === 'k' ? 'var(--glass-800)' : 'var(--glass-50)';
-      btnSat.style.color = t === 'k' ? 'var(--glass-50)' : 'var(--glass-700)';
-      btnSat.style.borderColor = t === 'k' ? 'var(--glass-800)' : 'var(--glass-400)';
-      const item = currentData().find(x => x.id === state.selectedId);
-      if (item) updateGoogleMap(`${item.name}, ${item.address}`, 16, `Pinned: ${item.name}`);
-      else {
-        const rObj = REGIONS.find(x => x.id === state.region) || REGIONS[0];
-        updateGoogleMap(rObj.query, rObj.zoom, `Area: ${rObj.label}`);
+      if (t === 'street') {
+        if (map.hasLayer(satLayer)) map.removeLayer(satLayer);
+        if (!map.hasLayer(streetLayer)) streetLayer.addTo(map);
+      } else {
+        if (map.hasLayer(streetLayer)) map.removeLayer(streetLayer);
+        if (!map.hasLayer(satLayer)) satLayer.addTo(map);
       }
+      btnRoad.style.background = t === 'street' ? 'var(--glass-800)' : 'var(--glass-50)';
+      btnRoad.style.color = t === 'street' ? 'var(--glass-50)' : 'var(--glass-700)';
+      btnRoad.style.borderColor = t === 'street' ? 'var(--glass-800)' : 'var(--glass-400)';
+      btnSat.style.background = t === 'sat' ? 'var(--glass-800)' : 'var(--glass-50)';
+      btnSat.style.color = t === 'sat' ? 'var(--glass-50)' : 'var(--glass-700)';
+      btnSat.style.borderColor = t === 'sat' ? 'var(--glass-800)' : 'var(--glass-400)';
     }
-    btnRoad.addEventListener('click', () => setMapType('m'));
-    btnSat.addEventListener('click', () => setMapType('k'));
-    setMapType('m');
+    btnRoad.addEventListener('click', () => setMapType('street'));
+    btnSat.addEventListener('click', () => setMapType('sat'));
+    setMapType('street');
 
     searchInput.addEventListener('input', (e) => {
       state.search = e.target.value;
-      renderAll(false);
+      renderAll(true);
     });
 
     const mobMapBtn = document.getElementById('mob-map-btn');
@@ -1017,6 +499,7 @@
         mapPane.classList.remove('hidden'); mapPane.classList.add('flex'); listPane.classList.add('hidden');
         mobMapBtn.style.borderColor = 'var(--glass-900)'; mobMapBtn.style.color = 'var(--glass-900)';
         mobListBtn.style.borderColor = 'transparent'; mobListBtn.style.color = 'var(--glass-600)';
+        setTimeout(() => map.invalidateSize(), 100);
       } else {
         listPane.classList.remove('hidden'); listPane.classList.add('flex'); mapPane.classList.add('hidden');
         mobListBtn.style.borderColor = 'var(--glass-900)'; mobListBtn.style.color = 'var(--glass-900)';
