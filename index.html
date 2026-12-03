@@ -21,9 +21,11 @@
       --glass-900: #303234;
     }
     * { box-sizing: border-box; }
-    body {
+    html, body {
       background-color: var(--glass-50);
       color: var(--glass-900);
+      overflow-x: hidden;
+      max-width: 100vw;
     }
     .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
     .custom-scroll::-webkit-scrollbar-thumb { background: var(--glass-400); border-radius: 999px; }
@@ -49,75 +51,83 @@
 </head>
 <body class="antialiased m-0 p-0 min-h-screen flex flex-col">
 
-  <!-- Top Header + Main 2-Tab Navigation -->
-  <header class="border-b px-4 py-3 flex flex-wrap items-center justify-between gap-3" style="background: var(--glass-300); border-color: var(--glass-400);">
-    <div class="flex items-center gap-3 min-w-0">
-      <div id="brand-icon" class="w-9 h-9 rounded-lg flex items-center justify-center shrink-0 font-bold text-base" style="background: var(--glass-900); color: var(--glass-50);">
-        🏠
-      </div>
-      <div class="min-w-0">
-        <div class="flex items-center gap-2">
-          <span class="text-[11px] font-mono tracking-wider uppercase px-1.5 py-0.5 rounded" style="background: var(--glass-200); color: var(--glass-700);">LA COUNTY</span>
-          <h1 class="text-base font-bold leading-tight truncate" style="color: var(--glass-900);">Homeless Resource Maps</h1>
+  <!-- Top Header + Main 3-Tab Navigation -->
+  <header class="border-b px-3 sm:px-4 py-2.5 flex flex-col md:flex-row md:items-center md:justify-between gap-2.5 w-full" style="background: var(--glass-300); border-color: var(--glass-400);">
+    <div class="flex items-center justify-between gap-2 min-w-0">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div id="brand-icon" class="w-8 h-8 sm:w-9 sm:h-9 rounded-lg flex items-center justify-center shrink-0 font-bold text-sm sm:text-base" style="background: var(--glass-900); color: var(--glass-50);">
+          🏠
         </div>
-        <p class="text-xs truncate" style="color: var(--glass-700);">Interactive LA Street Map · All shelters &amp; free food locations plotted</p>
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5">
+            <span class="hidden sm:inline-block text-[11px] font-mono tracking-wider uppercase px-1.5 py-0.5 rounded" style="background: var(--glass-200); color: var(--glass-700);">LA COUNTY</span>
+            <h1 class="text-sm sm:text-base font-bold leading-tight truncate" style="color: var(--glass-900);">LA Homeless Resources</h1>
+          </div>
+          <p class="text-[11px] sm:text-xs truncate" style="color: var(--glass-700);">Shelters, free food &amp; Throne restrooms</p>
+        </div>
+      </div>
+
+      <!-- Emergency Helplines (compact on mobile) -->
+      <div class="flex items-center gap-1.5 text-xs shrink-0 md:order-3">
+        <a href="tel:211" class="px-2.5 py-1.5 rounded-md font-semibold border transition hover:opacity-90 flex items-center gap-1 whitespace-nowrap" style="background: var(--glass-50); border-color: var(--glass-400); color: var(--glass-900);">
+          <span>📞</span> <span>2-1-1</span>
+        </a>
+        <a href="tel:2136833333" class="hidden lg:flex px-3 py-1.5 rounded-md font-medium border transition hover:opacity-90 items-center gap-1.5 whitespace-nowrap" style="background: var(--glass-50); border-color: var(--glass-400); color: var(--glass-900);">
+          <span>🏛️</span> <span>LAHSA (213) 683-3333</span>
+        </a>
       </div>
     </div>
 
     <!-- Primary 3 Tabs: Shelters | Food | Restrooms -->
-    <nav role="tablist" aria-label="Resource Maps" class="flex items-center p-1 rounded-lg border" style="background: var(--glass-200); border-color: var(--glass-400);">
+    <nav role="tablist" aria-label="Resource Maps" class="w-full md:w-auto grid grid-cols-3 md:flex items-center p-1 rounded-lg border gap-1 md:order-2" style="background: var(--glass-200); border-color: var(--glass-400);">
       <button id="tab-shelters" role="tab" aria-selected="true"
-        class="px-3.5 py-1.5 rounded-md text-xs font-semibold transition flex items-center gap-1.5">
+        class="px-2 sm:px-3.5 py-1.5 rounded-md text-xs font-semibold transition flex items-center justify-center gap-1 whitespace-nowrap">
         <span>🏠</span> <span>Shelters</span>
-        <span class="px-1.5 py-0.5 rounded-full text-[11px] font-mono" style="background: rgba(255,255,255,0.2);">22</span>
+        <span class="hidden sm:inline px-1.5 py-0.5 rounded-full text-[11px] font-mono" style="background: rgba(255,255,255,0.2);">22</span>
       </button>
       <button id="tab-food" role="tab" aria-selected="false"
-        class="px-3.5 py-1.5 rounded-md text-xs font-semibold transition flex items-center gap-1.5">
-        <span>🍽️</span> <span>Food &amp; Meals</span>
-        <span class="px-1.5 py-0.5 rounded-full text-[11px] font-mono" style="background: rgba(48,50,52,0.1);">24</span>
+        class="px-2 sm:px-3.5 py-1.5 rounded-md text-xs font-semibold transition flex items-center justify-center gap-1 whitespace-nowrap">
+        <span>🍽️</span> <span>Food</span>
+        <span class="hidden sm:inline px-1.5 py-0.5 rounded-full text-[11px] font-mono" style="background: rgba(48,50,52,0.1);">24</span>
       </button>
       <button id="tab-restrooms" role="tab" aria-selected="false"
-        class="px-3.5 py-1.5 rounded-md text-xs font-semibold transition flex items-center gap-1.5">
-        <span>🚻</span> <span>Restrooms (Throne)</span>
-        <span class="px-1.5 py-0.5 rounded-full text-[11px] font-mono" style="background: rgba(48,50,52,0.1);">24</span>
+        class="px-2 sm:px-3.5 py-1.5 rounded-md text-xs font-semibold transition flex items-center justify-center gap-1 whitespace-nowrap">
+        <span>🚻</span> <span>Restrooms</span>
+        <span class="hidden sm:inline px-1.5 py-0.5 rounded-full text-[11px] font-mono" style="background: rgba(48,50,52,0.1);">24</span>
       </button>
     </nav>
-
-    <!-- Emergency Helplines -->
-    <div class="flex items-center gap-2 text-xs">
-      <a href="tel:211" class="px-3 py-1.5 rounded-md font-medium border transition hover:opacity-90 flex items-center gap-1.5" style="background: var(--glass-50); border-color: var(--glass-400); color: var(--glass-900);">
-        <span>📞</span> <span>2-1-1 LA (24/7)</span>
-      </a>
-      <a href="tel:2136833333" class="hidden lg:flex px-3 py-1.5 rounded-md font-medium border transition hover:opacity-90 items-center gap-1.5" style="background: var(--glass-50); border-color: var(--glass-400); color: var(--glass-900);">
-        <span>🏛️</span> <span>LAHSA (213) 683-3333</span>
-      </a>
-    </div>
   </header>
 
   <!-- Search, Category Filters & Area Quick-Jump -->
-  <div class="border-b px-4 py-2.5 space-y-2" style="background: var(--glass-100); border-color: var(--glass-300);">
-    <div class="flex flex-wrap items-center gap-2">
-      <div class="relative flex-1 min-w-[220px] max-w-md">
-        <input id="search-input" type="search" placeholder="Search shelters by name, area, or need (e.g. women, youth, walk-in)..."
+  <div class="border-b px-3 sm:px-4 py-2 space-y-2 w-full" style="background: var(--glass-100); border-color: var(--glass-300);">
+    <div class="flex items-center gap-2">
+      <div class="relative flex-1 min-w-0">
+        <input id="search-input" type="search" placeholder="Search shelters, areas, or services..."
           class="w-full text-xs px-3 py-2 rounded-md border focus:outline-none"
           style="background: var(--glass-50); border-color: var(--glass-400); color: var(--glass-900);" />
       </div>
-      <div id="sub-filters" class="flex items-center gap-1.5 overflow-x-auto whitespace-nowrap py-0.5 custom-scroll"></div>
+      <button id="toggle-filters-btn" class="md:hidden px-3 py-2 rounded-md border text-xs font-medium shrink-0" style="background: var(--glass-50); border-color: var(--glass-400); color: var(--glass-900);">
+        Filters ▾
+      </button>
+      <div id="sub-filters" class="hidden md:flex items-center gap-1.5 overflow-x-auto whitespace-nowrap py-0.5 custom-scroll"></div>
     </div>
-    <div class="flex items-center gap-1.5 overflow-x-auto whitespace-nowrap pb-0.5 custom-scroll">
-      <span class="text-xs font-mono uppercase tracking-wide mr-1 shrink-0" style="color: var(--glass-600);">Area:</span>
-      <div id="region-pills" class="flex items-center gap-1.5"></div>
+    <div id="mobile-filters-drawer" class="hidden md:block space-y-2">
+      <div id="sub-filters-mobile" class="flex md:hidden items-center gap-1.5 overflow-x-auto whitespace-nowrap py-0.5 custom-scroll"></div>
+      <div class="flex items-center gap-1.5 overflow-x-auto whitespace-nowrap pb-0.5 custom-scroll">
+        <span class="text-xs font-mono uppercase tracking-wide mr-1 shrink-0" style="color: var(--glass-600);">Area:</span>
+        <div id="region-pills" class="flex items-center gap-1.5"></div>
+      </div>
     </div>
   </div>
 
   <!-- Mobile View Switcher -->
-  <div class="md:hidden flex border-b text-xs font-semibold" style="background: var(--glass-100); border-color: var(--glass-300);">
-    <button id="mob-map-btn" class="flex-1 py-2.5 border-b-2" style="border-color: var(--glass-900); color: var(--glass-900);">Interactive Map</button>
-    <button id="mob-list-btn" class="flex-1 py-2.5 border-b-2 border-transparent" style="color: var(--glass-600);">Locations List</button>
+  <div class="md:hidden flex border-b text-xs font-semibold w-full" style="background: var(--glass-100); border-color: var(--glass-300);">
+    <button id="mob-map-btn" class="flex-1 py-2 border-b-2" style="border-color: var(--glass-900); color: var(--glass-900);">Interactive Map</button>
+    <button id="mob-list-btn" class="flex-1 py-2 border-b-2 border-transparent" style="color: var(--glass-600);">Locations List</button>
   </div>
 
   <!-- Main Workspace -->
-  <main class="flex-1 flex flex-col md:flex-row min-h-0 overflow-hidden" style="height: calc(100vh - 156px); min-height: 540px;">
+  <main class="flex-1 flex flex-col md:flex-row min-h-0 overflow-hidden w-full" style="height: calc(100dvh - 180px); min-height: 460px;">
 
     <!-- Left Sidebar List -->
     <aside id="list-pane" class="hidden md:flex md:w-[370px] lg:w-[400px] shrink-0 border-r flex-col min-h-0" style="background: var(--glass-100); border-color: var(--glass-300);">
@@ -381,13 +391,18 @@
     }
 
     function renderFilters() {
-      const subEl = document.getElementById('sub-filters');
-      subEl.innerHTML = currentFilters().map(f => {
+      const html = currentFilters().map(f => {
         const active = state.subFilter === f.id;
         return `<button data-sub="${f.id}" class="px-2.5 py-1.5 rounded-md text-xs font-medium border transition"
           style="${active ? 'background: var(--glass-800); color: var(--glass-50); border-color: var(--glass-800);' : 'background: var(--glass-50); color: var(--glass-700); border-color: var(--glass-300);'}">${f.label}</button>`;
       }).join('');
-      subEl.querySelectorAll('button').forEach(btn => btn.addEventListener('click', () => { state.subFilter = btn.dataset.sub; renderAll(true); }));
+      const subEl = document.getElementById('sub-filters');
+      const subMobEl = document.getElementById('sub-filters-mobile');
+      subEl.innerHTML = html;
+      subMobEl.innerHTML = html;
+      [subEl, subMobEl].forEach(el => {
+        el.querySelectorAll('button').forEach(btn => btn.addEventListener('click', () => { state.subFilter = btn.dataset.sub; renderAll(true); }));
+      });
 
       const regEl = document.getElementById('region-pills');
       regEl.innerHTML = REGIONS.map(r => {
@@ -565,6 +580,14 @@
     }
     mobMapBtn.addEventListener('click', () => showMobilePane('map'));
     mobListBtn.addEventListener('click', () => showMobilePane('list'));
+
+    const toggleFiltersBtn = document.getElementById('toggle-filters-btn');
+    const mobileFiltersDrawer = document.getElementById('mobile-filters-drawer');
+    toggleFiltersBtn.addEventListener('click', () => {
+      const isHidden = mobileFiltersDrawer.classList.contains('hidden');
+      mobileFiltersDrawer.classList.toggle('hidden', !isHidden);
+      toggleFiltersBtn.textContent = isHidden ? 'Filters ▴' : 'Filters ▾';
+    });
 
     window.addEventListener('resize', () => map.invalidateSize());
     renderAll(true);
