@@ -64,16 +64,21 @@
       </div>
     </div>
 
-    <!-- Primary 2 Tabs: Shelters | Food -->
+    <!-- Primary 3 Tabs: Shelters | Food | Restrooms -->
     <nav role="tablist" aria-label="Resource Maps" class="flex items-center p-1 rounded-lg border" style="background: var(--glass-200); border-color: var(--glass-400);">
       <button id="tab-shelters" role="tab" aria-selected="true"
-        class="px-4 py-1.5 rounded-md text-xs font-semibold transition flex items-center gap-1.5">
+        class="px-3.5 py-1.5 rounded-md text-xs font-semibold transition flex items-center gap-1.5">
         <span>🏠</span> <span>Shelters</span>
         <span class="px-1.5 py-0.5 rounded-full text-[11px] font-mono" style="background: rgba(255,255,255,0.2);">22</span>
       </button>
       <button id="tab-food" role="tab" aria-selected="false"
-        class="px-4 py-1.5 rounded-md text-xs font-semibold transition flex items-center gap-1.5">
+        class="px-3.5 py-1.5 rounded-md text-xs font-semibold transition flex items-center gap-1.5">
         <span>🍽️</span> <span>Food &amp; Meals</span>
+        <span class="px-1.5 py-0.5 rounded-full text-[11px] font-mono" style="background: rgba(48,50,52,0.1);">24</span>
+      </button>
+      <button id="tab-restrooms" role="tab" aria-selected="false"
+        class="px-3.5 py-1.5 rounded-md text-xs font-semibold transition flex items-center gap-1.5">
+        <span>🚻</span> <span>Restrooms (Throne)</span>
         <span class="px-1.5 py-0.5 rounded-full text-[11px] font-mono" style="background: rgba(48,50,52,0.1);">24</span>
       </button>
     </nav>
@@ -179,6 +184,12 @@
       { id: 'Full Services', label: 'Meals + Services' }
     ];
 
+    const RESTROOM_FILTERS = [
+      { id: 'all', label: 'All Throne Units' },
+      { id: 'Metro Station', label: 'LA Metro Stations' },
+      { id: 'Park / Public', label: 'Parks & Public' }
+    ];
+
     const SHELTERS = [
       { id: 'midnight-mission-shelter', name: 'The Midnight Mission — Safe Sleep & Shelter', region: 'Downtown / Skid Row', group: 'Adults', lat: 34.0422, lng: -118.2454, address: '601 S. San Pedro St, Los Angeles, CA 90014', phone: '(213) 624-9258', hours: 'Open 24/7 — Walk-ins welcome', intake: 'Walk-in; no ID required. Service animals welcome.', serves: 'Single adults (men & women) and select family spaces.', offers: ['24/7 Emergency Shelter', '3 Hot Meals Daily', '24/7 Showers & Restrooms', 'Recovery Program', 'Housing Navigation'], notes: 'Low-barrier Skid Row shelter offering immediate safe sleep, meals, and crisis support.' },
       { id: 'union-rescue-shelter', name: 'Union Rescue Mission Shelter', region: 'Downtown / Skid Row', group: 'Women & Families', lat: 34.0434, lng: -118.2446, address: '545 S. San Pedro St, Los Angeles, CA 90013', phone: '(213) 347-6351', hours: 'Open 24/7 (Intake: M–F 8:30 AM–5 PM; After-hours: 213-316-2711)', intake: 'Call to start intake or walk up to front desk.', serves: 'Men, women, and families with children.', offers: ['Emergency Beds', 'Family & Women Floors', '3 Daily Meals', 'Medical & Dental Clinic', 'Childcare & Tutoring'], notes: 'One of the largest shelters in LA with dedicated safe floors for single women and families.' },
@@ -231,6 +242,33 @@
       { id: 'long-beach-rescue', name: 'Long Beach Rescue Mission', region: 'Long Beach', group: 'Full Services', lat: 33.7826, lng: -118.1937, address: '1335 Pacific Ave, Long Beach, CA 90813', phone: '(562) 591-1292', hours: 'Daily: Dinner 5:00 PM (Public); 3 meals/day for shelter residents', serves: 'Open to all unhoused men, women, and families.', offers: ['Hot Meals', 'Emergency Shelter', 'Showers & Clothing', 'Recovery Programs'], notes: 'Key Long Beach rescue mission offering nightly public dinners and emergency beds.' }
     ];
 
+    const THRONE_RESTROOMS = [
+      { id: 'throne-westlake', name: 'Throne — Westlake / MacArthur Park Station', region: 'Downtown / Skid Row', group: 'Metro Station', lat: 34.0563, lng: -118.2747, address: '660 S. Alvarado St, Los Angeles, CA 90057', phone: '(202) 751-3694', hours: 'Daily: 6:00 AM–12:00 AM (10-min session)', serves: 'Free public access (B & D Lines).', intake: 'Scan QR code, text "Throne" to (202) 751-3694, use Throne app, or tap entry card.', offers: ['Free Flush Toilet', 'Running Water Sink', 'ADA Accessible', 'Climate Control', 'SMS / Flip-Phone Unlock'], notes: 'Self-contained smart public restroom adjacent to Westlake/MacArthur Park Metro Station.' },
+      { id: 'throne-pershing', name: 'Throne — Pershing Square Station (North)', region: 'Downtown / Skid Row', group: 'Metro Station', lat: 34.0493, lng: -118.2514, address: '4th St & S. Hill St, Los Angeles, CA 90013', phone: '(202) 751-3694', hours: 'Daily: 6:00 AM–12:00 AM (10-min session)', serves: 'Free public access (B & D Lines).', intake: 'Scan QR code, text "Throne" to (202) 751-3694, or use Throne app.', offers: ['Free Flush Toilet', 'Running Water Sink', 'ADA Accessible', '24/7 Support Line'], notes: 'Located at the north entrance of Pershing Square Station near 4th & Hill.' },
+      { id: 'throne-little-tokyo', name: 'Throne — Little Tokyo / Arts District Station', region: 'Downtown / Skid Row', group: 'Metro Station', lat: 34.0501, lng: -118.2385, address: '100 N. Alameda St, Los Angeles, CA 90012', phone: '(202) 751-3694', hours: 'Daily: 6:00 AM–12:00 AM (10-min session)', serves: 'Free public access (A & E Lines).', intake: 'Scan QR code, text "Throne" to (202) 751-3694, or use Throne app.', offers: ['Free Flush Toilet', 'Running Water Sink', 'ADA Accessible', 'High-Frequency Cleaning'], notes: 'One of the most-used Throne restrooms in LA, steps from Little Tokyo and Skid Row.' },
+      { id: 'throne-pico', name: 'Throne — Pico Station', region: 'Downtown / Skid Row', group: 'Metro Station', lat: 34.0407, lng: -118.2661, address: '1250 S. Flower St, Los Angeles, CA 90015', phone: '(202) 751-3694', hours: 'Daily: 6:00 AM–12:00 AM (10-min session)', serves: 'Free public access (A & E Lines).', intake: 'Scan QR code, text "Throne" to (202) 751-3694, or use Throne app.', offers: ['Free Flush Toilet', 'Running Water Sink', 'ADA Accessible', 'Climate Control'], notes: 'Free public Throne unit serving South Park / Downtown LA transit riders.' },
+      { id: 'throne-vermont-beverly', name: 'Throne — Vermont / Beverly Station', region: 'Hollywood', group: 'Metro Station', lat: 34.0765, lng: -118.2917, address: '3800 Beverly Blvd, Los Angeles, CA 90004', phone: '(202) 751-3694', hours: 'Daily: 6:00 AM–12:00 AM (10-min session)', serves: 'Free public access (B Line).', intake: 'Scan QR code, text "Throne" to (202) 751-3694, or use Throne app.', offers: ['Free Flush Toilet', 'Running Water Sink', 'ADA Accessible', 'SMS Unlock'], notes: 'Located at Vermont & Beverly Metro B Line plaza.' },
+      { id: 'throne-santa-monica', name: 'Throne — Downtown Santa Monica Station', region: 'Westside', group: 'Metro Station', lat: 34.0140, lng: -118.4914, address: '402 Colorado Ave, Santa Monica, CA 90401', phone: '(202) 751-3694', hours: 'Daily: 6:00 AM–12:00 AM (10-min session)', serves: 'Free public access (E Line terminus).', intake: 'Scan QR code, text "Throne" to (202) 751-3694, or use Throne app.', offers: ['Free Flush Toilet', 'Running Water Sink', 'ADA Accessible', 'Touchless Fixtures'], notes: 'Off-grid solar/battery Throne unit at Downtown Santa Monica E Line station.' },
+      { id: 'throne-will-rogers', name: 'Throne — Will Rogers Memorial Park', region: 'Westside', group: 'Park / Public', lat: 34.0818, lng: -118.4146, address: '800 N. Canon Dr, Beverly Hills, CA 90210', phone: '(202) 751-3694', hours: 'Daily: 7:00 AM–10:00 PM (10-min session)', serves: 'Free public access (2 Throne units).', intake: 'Text "Throne" to (202) 751-3694 or use Throne Bathroom Network app.', offers: ['Free Flush Toilet', 'Running Water Sink', 'Baby Changing Station', 'ADA Accessible'], notes: 'Two clean, climate-controlled Throne restrooms in Will Rogers Memorial Park.' },
+      { id: 'throne-noho', name: 'Throne — North Hollywood Station', region: 'San Fernando Valley', group: 'Metro Station', lat: 34.1685, lng: -118.3768, address: '5350 Lankershim Blvd, North Hollywood, CA 91601', phone: '(202) 751-3694', hours: 'Daily: 6:00 AM–12:00 AM (10-min session)', serves: 'Free public access (B & G Lines).', intake: 'Scan QR code, text "Throne" to (202) 751-3694, or use Throne app.', offers: ['Free Flush Toilet', 'Running Water Sink', 'ADA Accessible', 'SMS Unlock'], notes: 'Serves Valley riders at the North Hollywood B/G Line transit hub.' },
+      { id: 'throne-chatsworth', name: 'Throne — Chatsworth Station', region: 'San Fernando Valley', group: 'Metro Station', lat: 34.2530, lng: -118.5994, address: '10040 Old Depot Plaza Rd, Chatsworth, CA 91311', phone: '(202) 751-3694', hours: 'Daily: 6:00 AM–12:00 AM (10-min session)', serves: 'Free public access (G Line / Metrolink).', intake: 'Scan QR code, text "Throne" to (202) 751-3694, or use Throne app.', offers: ['Free Flush Toilet', 'Running Water Sink', 'ADA Accessible', 'Climate Control'], notes: 'Free Throne unit at the Chatsworth G Line & Metrolink transit center.' },
+      { id: 'throne-sylmar', name: 'Throne — Sylmar / San Fernando Station', region: 'San Fernando Valley', group: 'Metro Station', lat: 34.2921, lng: -118.4501, address: '12219 Frank Modugno Dr, Sylmar, CA 91342', phone: '(202) 751-3694', hours: 'Daily: 6:00 AM–12:00 AM (10-min session)', serves: 'Free public access (Metrolink / Metro Bus).', intake: 'Scan QR code, text "Throne" to (202) 751-3694, or use Throne app.', offers: ['Free Flush Toilet', 'Running Water Sink', 'ADA Accessible', 'SMS Unlock'], notes: 'One of the original LA Metro Throne pilot locations serving the North Valley.' },
+      { id: 'throne-willowbrook', name: 'Throne — Willowbrook / Rosa Parks Station', region: 'South LA', group: 'Metro Station', lat: 33.9280, lng: -118.2375, address: '11611 Willowbrook Ave, Los Angeles, CA 90059', phone: '(202) 751-3694', hours: 'Daily: 6:00 AM–12:00 AM (10-min session)', serves: 'Free public access (A & C Lines).', intake: 'Scan QR code, text "Throne" to (202) 751-3694, or use Throne app.', offers: ['Free Flush Toilet', 'Running Water Sink', 'ADA Accessible', 'Touchless Fixtures'], notes: 'Major South LA transit hub with free, regularly serviced Throne restroom.' },
+      { id: 'throne-harbor-fwy', name: 'Throne — Harbor Freeway Station', region: 'South LA', group: 'Metro Station', lat: 33.9287, lng: -118.2810, address: '11500 S. Figueroa St, Los Angeles, CA 90061', phone: '(202) 751-3694', hours: 'Daily: 6:00 AM–12:00 AM (10-min session)', serves: 'Free public access (C & J Lines).', intake: 'Scan QR code, text "Throne" to (202) 751-3694, or use Throne app.', offers: ['Free Flush Toilet', 'Running Water Sink', 'ADA Accessible', 'SMS Unlock'], notes: 'Free Throne restroom at the I-110 / I-105 Harbor Freeway transit station.' },
+      { id: 'throne-slauson', name: 'Throne — Slauson Station (J Line)', region: 'South LA', group: 'Metro Station', lat: 33.9888, lng: -118.2782, address: '5830 S. Broadway, Los Angeles, CA 90003', phone: '(202) 751-3694', hours: 'Daily: 6:00 AM–12:00 AM (10-min session)', serves: 'Free public access (J Line).', intake: 'Scan QR code, text "Throne" to (202) 751-3694, or use Throne app.', offers: ['Free Flush Toilet', 'Running Water Sink', 'ADA Accessible', 'Climate Control'], notes: 'Located at Slauson J Line busway station in South LA.' },
+      { id: 'throne-crenshaw', name: 'Throne — Crenshaw Station (C Line)', region: 'South LA', group: 'Metro Station', lat: 33.9252, lng: -118.3266, address: '11900 Crenshaw Blvd, Hawthorne, CA 90250', phone: '(202) 751-3694', hours: 'Daily: 6:00 AM–12:00 AM (10-min session)', serves: 'Free public access (C Line).', intake: 'Scan QR code, text "Throne" to (202) 751-3694, or use Throne app.', offers: ['Free Flush Toilet', 'Running Water Sink', 'ADA Accessible', 'SMS Unlock'], notes: 'Free Throne restroom serving C Line riders at Crenshaw Blvd.' },
+      { id: 'throne-redondo', name: 'Throne — Redondo Beach Station (K Line)', region: 'South LA', group: 'Metro Station', lat: 33.8946, lng: -118.3692, address: '2406 Marine Ave, Redondo Beach, CA 90278', phone: '(202) 751-3694', hours: 'Daily: 6:00 AM–12:00 AM (10-min session)', serves: 'Free public access (K Line).', intake: 'Scan QR code, text "Throne" to (202) 751-3694, or use Throne app.', offers: ['Free Flush Toilet', 'Running Water Sink', 'ADA Accessible', 'Touchless Fixtures'], notes: 'South Bay K Line station equipped with a free Throne public restroom.' },
+      { id: 'throne-soto', name: 'Throne — Soto Station (E Line)', region: 'East LA', group: 'Metro Station', lat: 34.0437, lng: -118.2101, address: '2330 E. 1st St, Los Angeles, CA 90033', phone: '(202) 751-3694', hours: 'Daily: 6:00 AM–12:00 AM (10-min session)', serves: 'Free public access (E Line).', intake: 'Scan QR code, text "Throne" to (202) 751-3694, or use Throne app.', offers: ['Free Flush Toilet', 'Running Water Sink', 'ADA Accessible', 'English & Spanish'], notes: 'Boyle Heights E Line station restroom with bilingual English/Spanish audio & visual instructions.' },
+      { id: 'throne-atlantic', name: 'Throne — Atlantic Station (E Line)', region: 'East LA', group: 'Metro Station', lat: 34.0334, lng: -118.1545, address: '5110 E. Pomona Blvd, East Los Angeles, CA 90022', phone: '(202) 751-3694', hours: 'Daily: 6:00 AM–12:00 AM (10-min session)', serves: 'Free public access (E Line terminus).', intake: 'Scan QR code, text "Throne" to (202) 751-3694, or use Throne app.', offers: ['Free Flush Toilet', 'Running Water Sink', 'ADA Accessible', 'English & Spanish'], notes: 'East LA E Line terminus restroom, free and open daily.' },
+      { id: 'throne-highland-park', name: 'Throne — Highland Park Station (A Line)', region: 'Pasadena / SGV', group: 'Metro Station', lat: 34.1112, lng: -118.1926, address: '151 N. Avenue 57, Los Angeles, CA 90042', phone: '(202) 751-3694', hours: 'Daily: 6:00 AM–12:00 AM (10-min session)', serves: 'Free public access (A Line).', intake: 'Scan QR code, text "Throne" to (202) 751-3694, or use Throne app.', offers: ['Free Flush Toilet', 'Running Water Sink', 'ADA Accessible', 'SMS Unlock'], notes: 'Northeast LA A Line station Throne restroom.' },
+      { id: 'throne-south-pasadena', name: 'Throne — South Pasadena Station (A Line)', region: 'Pasadena / SGV', group: 'Metro Station', lat: 34.1152, lng: -118.1579, address: '805 Meridian Ave, South Pasadena, CA 91030', phone: '(202) 751-3694', hours: 'Daily: 6:00 AM–12:00 AM (10-min session)', serves: 'Free public access (A Line).', intake: 'Scan QR code, text "Throne" to (202) 751-3694, or use Throne app.', offers: ['Free Flush Toilet', 'Running Water Sink', 'ADA Accessible', 'Climate Control'], notes: 'Free Throne restroom at South Pasadena A Line station.' },
+      { id: 'throne-pomona-north', name: 'Throne — Pomona North Station (A Line)', region: 'Pasadena / SGV', group: 'Metro Station', lat: 34.0934, lng: -117.7531, address: '205 Santa Fe St, Pomona, CA 91767', phone: '(202) 751-3694', hours: 'Daily: 6:00 AM–12:00 AM (10-min session)', serves: 'Free public access (A Line / Metrolink).', intake: 'Scan QR code, text "Throne" to (202) 751-3694, or use Throne app.', offers: ['Free Flush Toilet', 'Running Water Sink', 'ADA Accessible', 'SMS Unlock'], notes: 'San Gabriel Valley A Line & Metrolink station Throne restroom.' },
+      { id: 'throne-norwalk', name: 'Throne — Norwalk Station (C Line)', region: 'South LA', group: 'Metro Station', lat: 33.9140, lng: -118.1048, address: '12901 Hoxie Ave, Norwalk, CA 90650', phone: '(202) 751-3694', hours: 'Daily: 6:00 AM–12:00 AM (10-min session)', serves: 'Free public access (C Line terminus).', intake: 'Scan QR code, text "Throne" to (202) 751-3694, or use Throne app.', offers: ['Free Flush Toilet', 'Running Water Sink', 'ADA Accessible', 'Touchless Fixtures'], notes: 'C Line eastern terminus Throne restroom.' },
+      { id: 'throne-harvey-milk', name: 'Throne — Harvey Milk Promenade Park', region: 'Long Beach', group: 'Park / Public', lat: 33.7702, lng: -118.1904, address: '185 E. 3rd St, Long Beach, CA 90802', phone: '(202) 751-3694', hours: 'Daily: 7:00 AM–10:00 PM (10-min session)', serves: 'Free public access in Downtown Long Beach.', intake: 'Scan QR code, text "Throne" to (202) 751-3694, or use Throne app.', offers: ['Free Flush Toilet', 'Urinal & Sink', 'ADA Ramp', '10-Min Session'], notes: 'Downtown Long Beach public park Throne unit.' },
+      { id: 'throne-belmont-pier', name: 'Throne — Belmont Pier', region: 'Long Beach', group: 'Park / Public', lat: 33.7582, lng: -118.1483, address: '35 39th Pl, Long Beach, CA 90803', phone: '(202) 751-3694', hours: 'Daily: 7:00 AM–10:00 PM (10-min session)', serves: 'Free public access near Belmont Pier.', intake: 'Scan QR code, text "Throne" to (202) 751-3694, or use Throne app.', offers: ['Free Flush Toilet', 'Urinal & Sink', 'ADA Ramp', 'Beachfront Access'], notes: 'Public Throne restroom serving Belmont Shore & pier visitors.' },
+      { id: 'throne-shoreline-marina', name: 'Throne — Shoreline Marina', region: 'Long Beach', group: 'Park / Public', lat: 33.7615, lng: -118.1872, address: '450 E. Shoreline Dr, Long Beach, CA 90802', phone: '(202) 751-3694', hours: 'Daily: 7:00 AM–10:00 PM (10-min session)', serves: 'Free public access at Shoreline Marina.', intake: 'Scan QR code, text "Throne" to (202) 751-3694, or use Throne app.', offers: ['Free Flush Toilet', 'Urinal & Sink', 'ADA Ramp', 'Waterfront Access'], notes: 'Public Throne restroom along Long Beach Shoreline Marina.' }
+    ];
+
     let state = { tab: 'shelters', region: 'all', subFilter: 'all', search: '', selectedId: null, mapType: 'street' };
 
     const mapStatus = document.getElementById('map-status');
@@ -241,6 +279,7 @@
     const brandIcon = document.getElementById('brand-icon');
     const tabShelters = document.getElementById('tab-shelters');
     const tabFood = document.getElementById('tab-food');
+    const tabRestrooms = document.getElementById('tab-restrooms');
 
     // Initialize Leaflet Map
     const map = L.map('map', { zoomControl: true }).setView([34.0522, -118.2437], 11);
@@ -254,8 +293,16 @@
     });
     const markersLayer = L.layerGroup().addTo(map);
 
-    function currentData() { return state.tab === 'shelters' ? SHELTERS : FOOD_PLACES; }
-    function currentFilters() { return state.tab === 'shelters' ? SHELTER_FILTERS : FOOD_FILTERS; }
+    function currentData() {
+      if (state.tab === 'shelters') return SHELTERS;
+      if (state.tab === 'food') return FOOD_PLACES;
+      return THRONE_RESTROOMS;
+    }
+    function currentFilters() {
+      if (state.tab === 'shelters') return SHELTER_FILTERS;
+      if (state.tab === 'food') return FOOD_FILTERS;
+      return RESTROOM_FILTERS;
+    }
     function dotTone(group) {
       const mapColors = {
         'Adults': '#303234',
@@ -264,7 +311,9 @@
         'Access Center': '#8B9292',
         'Hot Meals': '#303234',
         'Food Pantry': '#535758',
-        'Full Services': '#6D7373'
+        'Full Services': '#6D7373',
+        'Metro Station': '#303234',
+        'Park / Public': '#6D7373'
       };
       return mapColors[group] || '#3E4142';
     }
@@ -312,16 +361,23 @@
 
     function renderTabs() {
       const isShelter = state.tab === 'shelters';
+      const isFood = state.tab === 'food';
+      const isRestroom = state.tab === 'restrooms';
       tabShelters.setAttribute('aria-selected', isShelter);
-      tabFood.setAttribute('aria-selected', !isShelter);
+      tabFood.setAttribute('aria-selected', isFood);
+      tabRestrooms.setAttribute('aria-selected', isRestroom);
       tabShelters.style.background = isShelter ? 'var(--glass-900)' : 'transparent';
       tabShelters.style.color = isShelter ? 'var(--glass-50)' : 'var(--glass-700)';
-      tabFood.style.background = !isShelter ? 'var(--glass-900)' : 'transparent';
-      tabFood.style.color = !isShelter ? 'var(--glass-50)' : 'var(--glass-700)';
-      brandIcon.textContent = isShelter ? '🏠' : '🍽️';
+      tabFood.style.background = isFood ? 'var(--glass-900)' : 'transparent';
+      tabFood.style.color = isFood ? 'var(--glass-50)' : 'var(--glass-700)';
+      tabRestrooms.style.background = isRestroom ? 'var(--glass-900)' : 'transparent';
+      tabRestrooms.style.color = isRestroom ? 'var(--glass-50)' : 'var(--glass-700)';
+      brandIcon.textContent = isShelter ? '🏠' : (isFood ? '🍽️' : '🚻');
       searchInput.placeholder = isShelter
         ? 'Search shelters by name, area, or need (e.g. women, youth, walk-in, pets)...'
-        : 'Search food places by name, area, or service (e.g. breakfast, dinner, pantry)...';
+        : (isFood
+          ? 'Search food places by name, area, or service (e.g. breakfast, dinner, pantry)...'
+          : 'Search Throne restrooms by station, park, or area (e.g. Santa Monica, Skid Row, Metro)...');
     }
 
     function renderFilters() {
@@ -457,6 +513,7 @@
 
     tabShelters.addEventListener('click', () => switchTab('shelters'));
     tabFood.addEventListener('click', () => switchTab('food'));
+    tabRestrooms.addEventListener('click', () => switchTab('restrooms'));
 
     document.getElementById('fit-all-btn').addEventListener('click', () => {
       state.selectedId = null;
