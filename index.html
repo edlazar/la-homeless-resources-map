@@ -78,22 +78,27 @@
       </div>
     </div>
 
-    <!-- Primary 3 Tabs: Shelters | Food | Restrooms -->
-    <nav role="tablist" aria-label="Resource Maps" class="w-full md:w-auto grid grid-cols-3 md:flex items-center p-1 rounded-lg border gap-1 md:order-2" style="background: var(--glass-200); border-color: var(--glass-400);">
+    <!-- Primary 4 Tabs: Shelters | Food | Restrooms | Jobs -->
+    <nav role="tablist" aria-label="Resource Maps" class="w-full md:w-auto grid grid-cols-4 md:flex items-center p-1 rounded-lg border gap-1 md:order-2" style="background: var(--glass-200); border-color: var(--glass-400);">
       <button id="tab-shelters" role="tab" aria-selected="true"
-        class="px-2 sm:px-3.5 py-1.5 rounded-md text-xs font-semibold transition flex items-center justify-center gap-1 whitespace-nowrap">
+        class="px-1.5 sm:px-3.5 py-1.5 rounded-md text-[11px] sm:text-xs font-semibold transition flex items-center justify-center gap-1 whitespace-nowrap">
         <span>🏠</span> <span>Shelters</span>
         <span class="hidden sm:inline px-1.5 py-0.5 rounded-full text-[11px] font-mono" style="background: rgba(255,255,255,0.2);">22</span>
       </button>
       <button id="tab-food" role="tab" aria-selected="false"
-        class="px-2 sm:px-3.5 py-1.5 rounded-md text-xs font-semibold transition flex items-center justify-center gap-1 whitespace-nowrap">
+        class="px-1.5 sm:px-3.5 py-1.5 rounded-md text-[11px] sm:text-xs font-semibold transition flex items-center justify-center gap-1 whitespace-nowrap">
         <span>🍽️</span> <span>Food</span>
         <span class="hidden sm:inline px-1.5 py-0.5 rounded-full text-[11px] font-mono" style="background: rgba(48,50,52,0.1);">24</span>
       </button>
       <button id="tab-restrooms" role="tab" aria-selected="false"
-        class="px-2 sm:px-3.5 py-1.5 rounded-md text-xs font-semibold transition flex items-center justify-center gap-1 whitespace-nowrap">
+        class="px-1.5 sm:px-3.5 py-1.5 rounded-md text-[11px] sm:text-xs font-semibold transition flex items-center justify-center gap-1 whitespace-nowrap">
         <span>🚻</span> <span>Restrooms</span>
         <span class="hidden sm:inline px-1.5 py-0.5 rounded-full text-[11px] font-mono" style="background: rgba(48,50,52,0.1);">24</span>
+      </button>
+      <button id="tab-jobs" role="tab" aria-selected="false"
+        class="px-1.5 sm:px-3.5 py-1.5 rounded-md text-[11px] sm:text-xs font-semibold transition flex items-center justify-center gap-1 whitespace-nowrap">
+        <span>💼</span> <span>Jobs</span>
+        <span class="hidden sm:inline px-1.5 py-0.5 rounded-full text-[11px] font-mono" style="background: rgba(48,50,52,0.1);">16</span>
       </button>
     </nav>
   </header>
@@ -200,6 +205,13 @@
       { id: 'Park / Public', label: 'Parks & Public' }
     ];
 
+    const JOB_FILTERS = [
+      { id: 'all', label: 'All Job Centers' },
+      { id: 'Homeless / Barrier-Free', label: 'Homeless / Barrier-Free' },
+      { id: 'WorkSource / AJCC', label: 'WorkSource / AJCC' },
+      { id: 'Veterans', label: 'Veterans' }
+    ];
+
     const SHELTERS = [
       { id: 'midnight-mission-shelter', name: 'The Midnight Mission — Safe Sleep & Shelter', region: 'Downtown / Skid Row', group: 'Adults', lat: 34.0422, lng: -118.2454, address: '601 S. San Pedro St, Los Angeles, CA 90014', phone: '(213) 624-9258', hours: 'Open 24/7 — Walk-ins welcome', intake: 'Walk-in; no ID required. Service animals welcome.', serves: 'Single adults (men & women) and select family spaces.', offers: ['24/7 Emergency Shelter', '3 Hot Meals Daily', '24/7 Showers & Restrooms', 'Recovery Program', 'Housing Navigation'], notes: 'Low-barrier Skid Row shelter offering immediate safe sleep, meals, and crisis support.' },
       { id: 'union-rescue-shelter', name: 'Union Rescue Mission Shelter', region: 'Downtown / Skid Row', group: 'Women & Families', lat: 34.0434, lng: -118.2446, address: '545 S. San Pedro St, Los Angeles, CA 90013', phone: '(213) 347-6351', hours: 'Open 24/7 (Intake: M–F 8:30 AM–5 PM; After-hours: 213-316-2711)', intake: 'Call to start intake or walk up to front desk.', serves: 'Men, women, and families with children.', offers: ['Emergency Beds', 'Family & Women Floors', '3 Daily Meals', 'Medical & Dental Clinic', 'Childcare & Tutoring'], notes: 'One of the largest shelters in LA with dedicated safe floors for single women and families.' },
@@ -279,6 +291,25 @@
       { id: 'throne-shoreline-marina', name: 'Throne — Shoreline Marina', region: 'Long Beach', group: 'Park / Public', lat: 33.7615, lng: -118.1872, address: '450 E. Shoreline Dr, Long Beach, CA 90802', phone: '(202) 751-3694', hours: 'Daily: 7:00 AM–10:00 PM (10-min session)', serves: 'Free public access at Shoreline Marina.', intake: 'Scan QR code, text "Throne" to (202) 751-3694, or use Throne app.', offers: ['Free Flush Toilet', 'Urinal & Sink', 'ADA Ramp', 'Waterfront Access'], notes: 'Public Throne restroom along Long Beach Shoreline Marina.' }
     ];
 
+    const JOB_CENTERS = [
+      { id: 'chrysalis-dtla', name: 'Chrysalis — Downtown Los Angeles (Skid Row)', region: 'Downtown / Skid Row', group: 'Homeless / Barrier-Free', lat: 34.0458, lng: -118.2496, address: '522 S. Main St, Los Angeles, CA 90013', phone: '(213) 806-6300', hours: 'Mon–Thu: 7:00 AM–4:00 PM, Fri: 7:00 AM–12:00 PM', serves: 'Unhoused & low-income adults navigating barriers to work.', intake: 'Walk-in or call (213) 806-6300 for orientation.', offers: ['Paid Transitional Jobs', 'Resume & Interview Prep', '1-on-1 Job Coaching', 'Work Clothing & Bus Tokens', 'Computer & Phone Access'], notes: 'Premier Skid Row employment nonprofit offering paid transitional work and job placement.' },
+      { id: 'downtown-worksource', name: 'Downtown / Pico-Union WorkSource Center (AJCC)', region: 'Downtown / Skid Row', group: 'WorkSource / AJCC', lat: 34.0518, lng: -118.2624, address: '1055 Wilshire Blvd, #900-A, Los Angeles, CA 90017', phone: '(213) 353-1677', hours: 'Mon–Fri: 8:30 AM–4:45 PM', serves: 'All LA job seekers (English & Spanish).', offers: ['Free Job Placement', 'Career Training Grants', 'Resume Workshops', 'Computer Lab & Fax', 'Employer Hiring Events'], notes: 'Full-service LA City WorkSource Center near Downtown LA.' },
+      { id: 'veterans-ajcc', name: 'Veterans AJCC — Bob Hope Patriotic Hall', region: 'Downtown / Skid Row', group: 'Veterans', lat: 34.0342, lng: -118.2738, address: '1816 S. Figueroa St, Los Angeles, CA 90015', phone: '(213) 742-9560', hours: 'Mon–Fri: 8:00 AM–5:00 PM', serves: 'Military veterans and eligible spouses.', offers: ['Veteran Job Placement', 'Skills Translation', 'Paid Training Programs', 'Benefits & Housing Referrals'], notes: 'Dedicated America\'s Job Center for veterans in Downtown LA.' },
+      { id: 'vernon-central-ajcc', name: 'Vernon-Central / LATTC WorkSource Center', region: 'Downtown / Skid Row', group: 'WorkSource / AJCC', lat: 34.0320, lng: -118.2682, address: '400 W. Washington Blvd, Los Angeles, CA 90015', phone: '(213) 763-5951', hours: 'Mon–Thu: 8:00 AM–4:30 PM, Fri: 8:00 AM–12:00 PM', serves: 'Adult job seekers in Central & South LA.', offers: ['Trade & Vocational Training', 'Job Search Assistance', 'Resume Help', 'Computer Access'], notes: 'Located at LA Trade-Tech College with strong links to trades and union apprenticeships.' },
+      { id: 'hollywood-worksource', name: 'Hollywood WorkSource Center (AJCC)', region: 'Hollywood', group: 'WorkSource / AJCC', lat: 34.0837, lng: -118.2950, address: '4311 Melrose Ave, Los Angeles, CA 90029', phone: '(323) 454-6100', hours: 'Mon–Fri: 8:00 AM–5:00 PM', serves: 'All adult job seekers (multilingual staff).', offers: ['Job Coaching', 'Paid On-the-Job Training', 'Resume & Interview Help', 'Computer Lab'], notes: 'Comprehensive Hollywood/East Hollywood career center.' },
+      { id: 'chrysalis-sm', name: 'Chrysalis — Santa Monica', region: 'Westside', group: 'Homeless / Barrier-Free', lat: 34.0176, lng: -118.4810, address: '1853 Lincoln Blvd, Santa Monica, CA 90404', phone: '(310) 401-9400', hours: 'Mon–Thu: 8:00 AM–4:00 PM, Fri: 8:00 AM–12:00 PM', serves: 'Unhoused & low-income adults on the Westside.', intake: 'Walk-in or call (310) 401-9400.', offers: ['Paid Transitional Jobs', '1-on-1 Employment Specialist', 'Interview Clothing', 'Computer & Mail Access'], notes: 'Westside Chrysalis center helping unhoused neighbors prepare for and keep jobs.' },
+      { id: 'west-la-ajcc', name: 'West LA WorkSource Center / AJCC (JVS SoCal)', region: 'Westside', group: 'WorkSource / AJCC', lat: 33.9877, lng: -118.3806, address: '300 Corporate Pointe, Suite 150, Culver City, CA 90230', phone: '(310) 309-6000', hours: 'Mon–Fri: 8:00 AM–5:00 PM', serves: 'Westside job seekers (15+ languages supported).', offers: ['Career Counseling', 'Training Scholarships', 'Job Fairs', 'Resume & LinkedIn Help'], notes: 'Full-service Westside America\'s Job Center operated by JVS SoCal.' },
+      { id: 'chrysalis-valley', name: 'Chrysalis — San Fernando Valley (Pacoima)', region: 'San Fernando Valley', group: 'Homeless / Barrier-Free', lat: 34.2602, lng: -118.4275, address: '13545 Van Nuys Blvd, Pacoima, CA 91331', phone: '(818) 794-4200', hours: 'Mon–Thu: 8:00 AM–4:00 PM, Fri: 8:00 AM–12:00 PM', serves: 'Unhoused & barrier-facing job seekers in the Valley.', offers: ['Paid Transitional Work', 'Job Readiness Classes', '1-on-1 Coaching', 'Supportive Services'], notes: 'Valley Chrysalis hub offering paid transitional employment and career support.' },
+      { id: 'sun-valley-worksource', name: 'Sun Valley WorkSource Center (AJCC)', region: 'San Fernando Valley', group: 'WorkSource / AJCC', lat: 34.2345, lng: -118.3964, address: '9024 Laurel Canyon Blvd, Sun Valley, CA 91352', phone: '(818) 504-0334', hours: 'Mon–Fri: 8:00 AM–5:00 PM', serves: 'San Fernando Valley adults & youth.', offers: ['Job Placement', 'Vocational Training', 'Resume Assistance', 'Computer & Phone Access'], notes: 'One-stop Valley WorkSource Center.' },
+      { id: 'sylmar-ajcc', name: 'Northeast SFV WorkSource Center / AJCC (Goodwill)', region: 'San Fernando Valley', group: 'WorkSource / AJCC', lat: 34.3168, lng: -118.4192, address: '13356 Eldridge Ave, Sylmar, CA 91342', phone: '(818) 482-1754', hours: 'Mon–Fri: 8:00 AM–5:00 PM', serves: 'North Valley job seekers (LA Mission College campus).', offers: ['Career Coaching', 'Skills Training', 'Job Referrals', 'Reentry Support'], notes: 'Goodwill-operated AJCC at LA Mission College.' },
+      { id: 'chrysalis-doors', name: 'Chrysalis at DOORS (South LA)', region: 'South LA', group: 'Homeless / Barrier-Free', lat: 34.0124, lng: -118.2916, address: '3965 S. Vermont Ave, 3rd Fl, Los Angeles, CA 90037', phone: '(323) 730-4471', hours: 'Mon–Thu: 8:00 AM–4:00 PM, Fri: 8:00 AM–12:00 PM', serves: 'Unhoused & justice-involved individuals in South LA.', offers: ['Paid Transitional Jobs', 'Reentry Job Support', 'Resume & Interview Prep', 'Case Management'], notes: 'Located inside the DOORS Reentry Opportunity Center in South LA.' },
+      { id: 'watts-worksource', name: 'Watts / Los Angeles WorkSource Center (AJCC)', region: 'South LA', group: 'WorkSource / AJCC', lat: 33.9308, lng: -118.2325, address: '2212 E. Imperial Hwy, Los Angeles, CA 90059', phone: '(323) 249-7751', hours: 'Mon–Fri: 8:00 AM–4:30 PM', serves: 'South LA & Watts residents (English & Spanish).', offers: ['Job Placement', 'Paid Training', 'Youth & Adult Programs', 'Computer Lab'], notes: 'HACLA-supported WorkSource Center in Watts.' },
+      { id: 'boyle-heights-ajcc', name: 'Boyle Heights WorkSource Center (AJCC)', region: 'East LA', group: 'WorkSource / AJCC', lat: 34.0468, lng: -118.2219, address: '1505 E. 1st St, Los Angeles, CA 90033', phone: '(323) 267-5930', hours: 'Mon: 9:00 AM–5:00 PM, Tue–Fri: 8:00 AM–5:00 PM', serves: 'East LA & Boyle Heights job seekers.', offers: ['Job Search Help', 'Training Grants', 'Resume Workshops', 'Employer Hiring'], notes: 'Accessible Boyle Heights career center steps from the E Line.' },
+      { id: 'east-la-ajcc', name: 'East LA / West SGV Comprehensive AJCC', region: 'East LA', group: 'WorkSource / AJCC', lat: 34.0205, lng: -118.1552, address: '5301 Whittier Blvd, 2nd Fl, Los Angeles, CA 90022', phone: '(323) 887-7122', hours: 'Mon–Fri: 8:00 AM–5:00 PM', serves: 'East LA & West San Gabriel Valley residents.', offers: ['Comprehensive Job Services', 'Vocational Training', 'Computer & Resource Room'], notes: 'LA County comprehensive America\'s Job Center in East LA.' },
+      { id: 'nela-ajcc', name: 'Northeast LA WorkSource Center (Goodwill SoCal)', region: 'Pasadena / SGV', group: 'WorkSource / AJCC', lat: 34.0842, lng: -118.2248, address: '342 N. San Fernando Rd, Los Angeles, CA 90031', phone: '(323) 539-2000', hours: 'Mon–Fri: 8:00 AM–5:00 PM', serves: 'Northeast LA & Pasadena-area job seekers.', offers: ['Job Placement', 'Goodwill Training Programs', 'Resume & Interview Prep', 'Reentry Support'], notes: 'Goodwill Industries of Southern California campus & WorkSource Center.' },
+      { id: 'long-beach-ajcc', name: 'Pacific Gateway — Long Beach WorkPlace (AJCC)', region: 'Long Beach', group: 'WorkSource / AJCC', lat: 33.7725, lng: -118.1920, address: '4811 Airport Plaza Dr / Downtown Hub, Long Beach, CA', phone: '(562) 570-3700', hours: 'Mon–Fri: 8:00 AM–5:00 PM', serves: 'Long Beach & South Bay job seekers.', offers: ['Job Coaching', 'Paid Training & Apprenticeships', 'Youth & Adult Services', 'Computer Lab'], notes: 'City of Long Beach\'s official America\'s Job Center network.' }
+    ];
+
     let state = { tab: 'shelters', region: 'all', subFilter: 'all', search: '', selectedId: null, mapType: 'street' };
 
     const mapStatus = document.getElementById('map-status');
@@ -290,6 +321,7 @@
     const tabShelters = document.getElementById('tab-shelters');
     const tabFood = document.getElementById('tab-food');
     const tabRestrooms = document.getElementById('tab-restrooms');
+    const tabJobs = document.getElementById('tab-jobs');
 
     // Initialize Leaflet Map
     const map = L.map('map', { zoomControl: true }).setView([34.0522, -118.2437], 11);
@@ -306,12 +338,14 @@
     function currentData() {
       if (state.tab === 'shelters') return SHELTERS;
       if (state.tab === 'food') return FOOD_PLACES;
-      return THRONE_RESTROOMS;
+      if (state.tab === 'restrooms') return THRONE_RESTROOMS;
+      return JOB_CENTERS;
     }
     function currentFilters() {
       if (state.tab === 'shelters') return SHELTER_FILTERS;
       if (state.tab === 'food') return FOOD_FILTERS;
-      return RESTROOM_FILTERS;
+      if (state.tab === 'restrooms') return RESTROOM_FILTERS;
+      return JOB_FILTERS;
     }
     function dotTone(group) {
       const mapColors = {
@@ -323,7 +357,10 @@
         'Food Pantry': '#535758',
         'Full Services': '#6D7373',
         'Metro Station': '#303234',
-        'Park / Public': '#6D7373'
+        'Park / Public': '#6D7373',
+        'Homeless / Barrier-Free': '#303234',
+        'WorkSource / AJCC': '#535758',
+        'Veterans': '#6D7373'
       };
       return mapColors[group] || '#3E4142';
     }
@@ -373,21 +410,27 @@
       const isShelter = state.tab === 'shelters';
       const isFood = state.tab === 'food';
       const isRestroom = state.tab === 'restrooms';
+      const isJobs = state.tab === 'jobs';
       tabShelters.setAttribute('aria-selected', isShelter);
       tabFood.setAttribute('aria-selected', isFood);
       tabRestrooms.setAttribute('aria-selected', isRestroom);
+      tabJobs.setAttribute('aria-selected', isJobs);
       tabShelters.style.background = isShelter ? 'var(--glass-900)' : 'transparent';
       tabShelters.style.color = isShelter ? 'var(--glass-50)' : 'var(--glass-700)';
       tabFood.style.background = isFood ? 'var(--glass-900)' : 'transparent';
       tabFood.style.color = isFood ? 'var(--glass-50)' : 'var(--glass-700)';
       tabRestrooms.style.background = isRestroom ? 'var(--glass-900)' : 'transparent';
       tabRestrooms.style.color = isRestroom ? 'var(--glass-50)' : 'var(--glass-700)';
-      brandIcon.textContent = isShelter ? '🏠' : (isFood ? '🍽️' : '🚻');
+      tabJobs.style.background = isJobs ? 'var(--glass-900)' : 'transparent';
+      tabJobs.style.color = isJobs ? 'var(--glass-50)' : 'var(--glass-700)';
+      brandIcon.textContent = isShelter ? '🏠' : (isFood ? '🍽️' : (isRestroom ? '🚻' : '💼'));
       searchInput.placeholder = isShelter
-        ? 'Search shelters by name, area, or need (e.g. women, youth, walk-in, pets)...'
+        ? 'Search shelters, areas, or needs...'
         : (isFood
-          ? 'Search food places by name, area, or service (e.g. breakfast, dinner, pantry)...'
-          : 'Search Throne restrooms by station, park, or area (e.g. Santa Monica, Skid Row, Metro)...');
+          ? 'Search food places, areas, or meals...'
+          : (isRestroom
+            ? 'Search Throne restrooms by station or park...'
+            : 'Search job centers, training, or areas...'));
     }
 
     function renderFilters() {
@@ -529,6 +572,7 @@
     tabShelters.addEventListener('click', () => switchTab('shelters'));
     tabFood.addEventListener('click', () => switchTab('food'));
     tabRestrooms.addEventListener('click', () => switchTab('restrooms'));
+    tabJobs.addEventListener('click', () => switchTab('jobs'));
 
     document.getElementById('fit-all-btn').addEventListener('click', () => {
       state.selectedId = null;
